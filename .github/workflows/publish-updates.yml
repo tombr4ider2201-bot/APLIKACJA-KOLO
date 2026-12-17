@@ -1,0 +1,57 @@
+name: Publish app updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "menu_start.html"
+      - "kolo_losujace_discord.html"
+      - "org_oski.html"
+      - "regulamin_crime.html"
+      - "kolo_karty/**"
+      - "build-updates.js"
+      - "update-version.json"
+      - ".github/workflows/publish-updates.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-app-updates
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz źródła
+        uses: actions/checkout@v4
+      - name: Przygotuj Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Nadaj numer wydania
+        id: version
+        shell: bash
+        run: |
+          BASE_VERSION="$(node -p "JSON.parse(require('fs').readFileSync('update-version.json','utf8')).version")"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+          NEXT_PATCH=$((PATCH + GITHUB_RUN_NUMBER))
+          VERSION="${MAJOR}.${MINOR}.${NEXT_PATCH}"
+          echo "UPDATE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Zbuduj paczkę aktualizacji
+        run: node build-updates.js
+      - name: Opublikuj wydanie
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Aktualizacja ${{ steps.version.outputs.version }}
+          body: Automatyczna aktualizacja aplikacji Oslo Roleplay.
+          make_latest: true
+          overwrite_files: true
+          files: |
+            public/content.zip
+            public/version.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
