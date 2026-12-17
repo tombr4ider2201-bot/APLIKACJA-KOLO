@@ -1,11 +1,12 @@
-# Oslo Roleplay — aktualizacje
+# Oslo Roleplay — aktualizacje przez GitHub
 
-Netlify buduje kanał aktualizacji przy każdym wdrożeniu repozytorium.
+Aktualizacje aplikacji są publikowane jako wydania GitHub Releases. GitHub Actions automatycznie tworzy paczkę po zmianie koła, menu, regulaminu, strony organizacji albo obrazków kart.
 
 - `menu_start.html` zawiera ekran launchera; `kolo_losujace_discord.html` zawiera koło.
-- Obrazy kart są w folderze `kolo_karty`.
-- Skrypt budowania tworzy `public/content.zip` oraz `public/version.json`.
-- Po kliknięciu START aplikacja pobiera opublikowane zmiany ekranu launchera, koła i obrazków kart.
-- Przy każdej aktualizacji zmień pliki, zwiększ numer w `update-version.json` i opublikuj wdrożenie Netlify. Użytkownik nie musi ponownie instalować aplikacji, by otrzymać te zmiany.
+- `org_oski.html` i `regulamin_crime.html` są stronami otwieranymi wewnątrz aplikacji.
+- Obrazy kart znajdują się w folderze `kolo_karty`.
+- Po zmianie tych plików GitHub Actions buduje `content.zip` i publikuje je jako najnowsze wydanie.
+- Numer wydania zwiększa się automatycznie. Nie trzeba ręcznie edytować `update-version.json`.
+- Launcher pobiera najnowszą paczkę bezpośrednio z GitHub Releases.
 
-Pierwszą wersję aplikacji trzeba zainstalować. Zmiany w natywnym programie Windows wymagają nowego instalatora; aktualizacje kanału obejmują ekran launchera w HTML, koło i obrazki kart.
+Jednorazowo należy uruchomić wersję launchera skonfigurowaną do pobierania aktualizacji z GitHuba. Późniejsze zmiany zawartości koła, menu i zakładek będą trafiały do tego samego launchera przez automatyczną aktualizację. Zmiany samego programu Windows wymagają aktualizacji jego pliku wykonywalnego.
