@@ -14,6 +14,7 @@ internal sealed class SetupWindow : Form
 {
     private const string ReleaseApi = "https://api.github.com/repos/tombr4ider2201-bot/APLIKACJA-KOLO/releases/latest";
     private const string WebViewBootstrapper = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+    private const string WebViewStandaloneX64 = "https://go.microsoft.com/fwlink/p/?LinkId=2124701";
     private readonly Label status = new Label();
     private readonly ProgressBar progress = new ProgressBar();
     private readonly string installDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Oslo Roleplay");
@@ -68,20 +69,7 @@ internal sealed class SetupWindow : Form
 
                 if (!IsWebView2RuntimeInstalled())
                 {
-                    SetStatus("Instaluję wymagany składnik Microsoft WebView2...");
-                    await client.DownloadFileTaskAsync(new Uri(WebViewBootstrapper), runtimePath);
-                    using (var process = Process.Start(new ProcessStartInfo(runtimePath, "/silent /install") { UseShellExecute = false, CreateNoWindow = true }))
-                    {
-                        if (process == null) throw new Exception("Nie udało się uruchomić instalatora WebView2.");
-                        await Task.Run(() => process.WaitForExit());
-                        int exitCode = process.ExitCode;
-                        if (exitCode != 0 && exitCode != 3010 && !IsWebView2RuntimeInstalled())
-                        {
-                            string code = "WebView2 nie został zainstalowany. Kod błędu: " + exitCode + " (0x" + unchecked((uint)exitCode).ToString("X8") + ").";
-                            throw new Exception(code + " Zainstaluj Microsoft Edge WebView2 Runtime i uruchom instalator ponownie.");
-                        }
-                    }
-                    if (!IsWebView2RuntimeInstalled()) throw new Exception("Instalator WebView2 zakończył pracę, ale składnik nadal nie jest wykryty.");
+                    await InstallWebView2(client, temp, runtimePath);
                 }
 
                 SetStatus("Tworzę skrót na pulpicie...");
@@ -99,6 +87,62 @@ internal sealed class SetupWindow : Form
             SetStatus("Instalacja nie powiodła się.");
             MessageBox.Show(this, ex.Message + Environment.NewLine + Environment.NewLine + "Sprawdź połączenie z internetem i uruchom instalator ponownie.", "Instalator Oslo Roleplay", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private async Task InstallWebView2(WebClient client, string temp, string bootstrapperPath)
+    {
+        Exception bootstrapperError = null;
+        SetStatus("Instaluję wymagany składnik Microsoft WebView2...");
+        try
+        {
+            await client.DownloadFileTaskAsync(new Uri(WebViewBootstrapper), bootstrapperPath);
+            int code = await RunWebViewInstaller(bootstrapperPath);
+            if (await WaitForRuntimeDetection()) return;
+            bootstrapperError = new Exception("Instalator internetowy zakończył pracę kodem " + code + ", ale runtime nie został wykryty.");
+        }
+        catch (Exception ex)
+        {
+            bootstrapperError = ex;
+        }
+
+        // The small bootstrapper must download the runtime during installation. On
+        // networks that block that download, retry with Microsoft's full installer.
+        try
+        {
+            SetStatus("Ponawiam instalację pełnym pakietem Microsoft WebView2...");
+            string standalonePath = Path.Combine(temp, "MicrosoftEdgeWebView2RuntimeInstallerX64.exe");
+            await client.DownloadFileTaskAsync(new Uri(WebViewStandaloneX64), standalonePath);
+            int code = await RunWebViewInstaller(standalonePath);
+            if (await WaitForRuntimeDetection()) return;
+            throw new Exception("Pełny instalator zakończył pracę kodem " + code + ", ale runtime nie został wykryty.");
+        }
+        catch (Exception standaloneError)
+        {
+            throw new Exception(
+                "Nie udało się zainstalować Microsoft WebView2. Instalator internetowy: " + bootstrapperError.Message +
+                " Pełny instalator: " + standaloneError.Message +
+                " Sprawdź, czy Windows jest aktualny i czy zapora nie blokuje pobierania z Microsoftu.");
+        }
+    }
+
+    private static async Task<int> RunWebViewInstaller(string path)
+    {
+        using (var process = Process.Start(new ProcessStartInfo(path, "/silent /install") { UseShellExecute = false, CreateNoWindow = true }))
+        {
+            if (process == null) throw new Exception("Nie udało się uruchomić instalatora WebView2.");
+            await Task.Run(() => process.WaitForExit());
+            return process.ExitCode;
+        }
+    }
+
+    private static async Task<bool> WaitForRuntimeDetection()
+    {
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            if (IsWebView2RuntimeInstalled()) return true;
+            await Task.Delay(1000);
+        }
+        return IsWebView2RuntimeInstalled();
     }
 
     private static bool IsWebView2RuntimeInstalled()
