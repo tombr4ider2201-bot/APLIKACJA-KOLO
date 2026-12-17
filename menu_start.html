@@ -6,6 +6,6 @@
 <section id="loading" class="loading"><div class="badge"><i class="dot"></i> OSLO ROLEPLAY</div><h1 class="title">ŁADOWANIE</h1><div id="spinner" class="spinner"></div><div id="status" class="status">Przygotowuję koło...</div><div class="track"><div id="fill" class="fill"></div></div><p class="hint">Nie zamykaj aplikacji podczas aktualizacji.</p></section></main>
 <script>
 const mode=document.getElementById('mode');function save(){try{localStorage.setItem('osloLauncher',JSON.stringify({mode:mode.value}))}catch{}}try{const s=JSON.parse(localStorage.getItem('osloLauncher')||'{}');if(s.mode)mode.value=s.mode}catch{};
-function start(){save();document.getElementById('launcher').classList.add('hidden');document.getElementById('loading').classList.add('show');window.chrome.webview.postMessage('start|'+mode.value)}
+function start(){save();if(new URLSearchParams(location.search).get('return')==='1'){location.href='kolo_losujace_discord.html';return}document.getElementById('launcher').classList.add('hidden');document.getElementById('loading').classList.add('show');window.chrome.webview.postMessage('start|'+mode.value)}
 window.setProgress=(pct,msg)=>{document.getElementById('fill').style.width=Math.max(0,Math.min(100,pct))+'%';document.getElementById('status').textContent=msg};window.finishLoading=msg=>{window.setProgress(100,msg);document.getElementById('spinner').classList.add('off');setTimeout(()=>{document.getElementById('card').classList.add('leave')},450)};
 </script></body></html>
