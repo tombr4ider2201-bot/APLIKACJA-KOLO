@@ -47,19 +47,21 @@ internal sealed class SetupWindow : Form
                 string tag = Convert.ToString(release["tag_name"]).TrimStart('v', 'V');
                 var assets = release["assets"] as ArrayList;
                 string contentUrl = FindAsset(assets, "content.zip");
-                string launcherUrl = FindAsset(assets, "Oslo-Roleplay-Kolo.exe");
+                string launcherUrl = FindAsset(assets, "Oslo-Roleplay-App.zip");
                 if (String.IsNullOrEmpty(contentUrl) || String.IsNullOrEmpty(launcherUrl)) throw new Exception("Nie znaleziono plików aplikacji w najnowszym wydaniu.");
 
                 Directory.CreateDirectory(installDir);
                 string temp = Path.Combine(Path.GetTempPath(), "OsloRoleplaySetup");
                 Directory.CreateDirectory(temp);
                 string zipPath = Path.Combine(temp, "content.zip");
+                string appZipPath = Path.Combine(temp, "Oslo-Roleplay-App.zip");
                 string appPath = Path.Combine(installDir, "Oslo-Roleplay-Kolo.exe");
                 string runtimePath = Path.Combine(temp, "MicrosoftEdgeWebView2Setup.exe");
 
                 SetStatus("Pobieram pliki aplikacji...");
                 await client.DownloadFileTaskAsync(new Uri(contentUrl), zipPath);
-                await client.DownloadFileTaskAsync(new Uri(launcherUrl), appPath);
+                await client.DownloadFileTaskAsync(new Uri(launcherUrl), appZipPath);
+                using (var appArchive = ZipFile.OpenRead(appZipPath)) ExtractApplication(appArchive, installDir);
                 using (var archive = ZipFile.OpenRead(zipPath)) ExtractContent(archive, installDir);
                 File.WriteAllText(Path.Combine(installDir, "content-version.txt"), tag);
 
@@ -107,6 +109,22 @@ internal sealed class SetupWindow : Form
                 return Convert.ToString(asset["browser_download_url"]);
         }
         return null;
+    }
+
+    private static void ExtractApplication(ZipArchive archive, string destinationRoot)
+    {
+        string root = Path.GetFullPath(destinationRoot) + Path.DirectorySeparatorChar;
+        foreach (var entry in archive.Entries)
+        {
+            string name = entry.FullName;
+            if (name.Contains("..") || Path.IsPathRooted(name)) continue;
+            string destination = Path.GetFullPath(Path.Combine(destinationRoot, name.Replace('/', Path.DirectorySeparatorChar)));
+            if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
+            if (String.IsNullOrEmpty(entry.Name)) { Directory.CreateDirectory(destination); continue; }
+            Directory.CreateDirectory(Path.GetDirectoryName(destination));
+            using (var input = entry.Open())
+            using (var output = File.Create(destination)) input.CopyTo(output);
+        }
     }
 
     private static void ExtractContent(ZipArchive archive, string destinationRoot)

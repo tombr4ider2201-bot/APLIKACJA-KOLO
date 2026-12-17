@@ -44,6 +44,10 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Zbuduj paczkę aktualizacji
         run: node build-updates.js
+      - name: Zbuduj aplikację WebView2
+        run: dotnet publish launcher/OsloRoleplayLauncher.csproj --configuration Release --output public/app
+      - name: Spakuj pliki aplikacji dla instalatora
+        run: Compress-Archive -Path public/app/* -DestinationPath public/Oslo-Roleplay-App.zip -Force
       - name: Zbuduj pojedynczy instalator
         run: dotnet publish installer/OsloRoleplaySetup.csproj --configuration Release --output public/installer
       - name: Opublikuj wydanie
@@ -59,5 +63,6 @@ jobs:
             public/version.json
             launcher/Oslo-Roleplay-Kolo.exe
             public/installer/Oslo-Roleplay-Setup.exe
+            public/Oslo-Roleplay-App.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
