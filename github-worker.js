@@ -6,8 +6,8 @@ const MAX_SHARED_CARDS = 1000;
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token",
     "Access-Control-Max-Age": "86400"
   };
 }
@@ -58,6 +58,28 @@ async function readManifest(env) {
     if (Array.isArray(parsed.items)) items = parsed.items.filter(item => item && typeof item.name === "string" && typeof item.imageUrl === "string");
   } catch {}
   return { items, sha: file.sha || null };
+}
+const ARCHIVE_PATH = "kolo_karty/shared-cards-archive.json";
+async function readArchive(env) {
+  const url = apiUrl(env, ARCHIVE_PATH) + "?ref=" + encodeURIComponent(env.GITHUB_BRANCH || "main");
+  const response = await fetch(url, { headers: githubHeaders(env) });
+  if (response.status === 404) return { items: [], sha: null };
+  if (!response.ok) throw new Error("Nie udało się odczytać archiwum kart.");
+  const file = await response.json();
+  let items = [];
+  try {
+    const parsed = JSON.parse(fromBase64(file.content));
+    if (Array.isArray(parsed.items)) items = parsed.items.filter(item => item && typeof item.id === "string");
+  } catch {}
+  return { items, sha: file.sha || null };
+}
+function isAdminRequest(request, env) {
+  const expected = String(env.ADMIN_DELETE_TOKEN || "");
+  const provided = String(request.headers.get("X-Admin-Token") || "");
+  if (!expected || !provided || expected.length !== provided.length) return false;
+  let difference = 0;
+  for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
+  return difference === 0;
 }
 async function putFile(env, path, contentBase64, message, sha = null) {
   const body = {
@@ -115,6 +137,41 @@ async function handlePost(request, env) {
     return json({ error: error.message || "Błąd zapisu do GitHuba." }, 502);
   }
 }
+async function handleDelete(request, env, id) {
+  if (!env.ADMIN_DELETE_TOKEN) return json({ error: "Usuwanie administratora nie jest skonfigurowane." }, 503);
+  if (!isAdminRequest(request, env)) return json({ error: "Brak uprawnień administratora." }, 403);
+  if (!env.GITHUB_TOKEN) return json({ error: "Worker nie ma ustawionego sekretu GITHUB_TOKEN." }, 503);
+  if (!/^[a-f0-9]{32}$/i.test(id)) return json({ error: "Nieprawidłowy identyfikator karty." }, 400);
+  try {
+    const manifest = await readManifest(env);
+    const item = manifest.items.find(card => card.id === id);
+    if (!item) return json({ error: "Karty nie ma już we wspólnej galerii." }, 404);
+
+    let archived = false;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const archive = await readArchive(env);
+      if (archive.items.some(card => card.id === id)) { archived = true; break; }
+      const payload = JSON.stringify({ items: [...archive.items, { ...item, archivedAt: new Date().toISOString() }] }, null, 2) + "\n";
+      const result = await putFile(env, ARCHIVE_PATH, toBase64(new TextEncoder().encode(payload)), "Archiwizuj kartę: " + String(item.name).slice(0, 50), archive.sha);
+      if (result.ok) { archived = true; break; }
+      if (result.status !== 409 && result.status !== 422) return json({ error: "Nie udało się zachować karty w archiwum (" + result.status + ")." }, 502);
+    }
+    if (!archived) return json({ error: "Archiwum było równocześnie zmieniane. Spróbuj ponownie." }, 409);
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const current = attempt === 0 ? manifest : await readManifest(env);
+      const updatedItems = current.items.filter(card => card.id !== id);
+      if (updatedItems.length === current.items.length) return json({ deleted: true, archived: true, count: updatedItems.length });
+      const payload = JSON.stringify({ items: updatedItems }, null, 2) + "\n";
+      const result = await putFile(env, MANIFEST_PATH, toBase64(new TextEncoder().encode(payload)), "Usuń kartę ze wspólnej galerii", current.sha);
+      if (result.ok) return json({ deleted: true, archived: true, count: updatedItems.length });
+      if (result.status !== 409 && result.status !== 422) return json({ error: "Karta jest w archiwum, ale nie udało się zaktualizować wspólnej galerii (" + result.status + ")." }, 502);
+    }
+    return json({ error: "Karta została zachowana w archiwum, ale galeria była równocześnie zmieniana. Spróbuj ponownie." }, 409);
+  } catch (error) {
+    return json({ error: error.message || "Nie udało się usunąć karty." }, 502);
+  }
+}
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
@@ -128,6 +185,8 @@ export default {
       }
     }
     if (url.pathname === "/api/cards" && request.method === "POST") return handlePost(request, env);
+    const deleteMatch = url.pathname.match(/^\/api\/cards\/([a-f0-9]{32})$/i);
+    if (deleteMatch && request.method === "DELETE") return handleDelete(request, env, deleteMatch[1]);
     return json({ error: "Nie znaleziono endpointu." }, 404);
   }
 };
