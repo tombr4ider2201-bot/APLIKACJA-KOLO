@@ -9,6 +9,7 @@ on:
       - "org_oski.html"
       - "regulamin_crime.html"
       - "kolo_karty/**"
+      - "launcher/**"
       - "build-updates.js"
       - "update-version.json"
       - ".github/workflows/publish-updates.yml"
@@ -53,5 +54,6 @@ jobs:
           files: |
             public/content.zip
             public/version.json
+            launcher/Oslo-Roleplay-Kolo.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
