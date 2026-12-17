@@ -33,9 +33,23 @@ body{display:grid;place-items:center}
 .menu-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.menu-buttons .btn{width:100%;padding:0 12px}
 .btn.danger{border-color:rgba(255,154,158,.75);background:linear-gradient(180deg,#ffb1b1,#df545c);color:#2c090d;box-shadow:0 7px 22px rgba(226,54,67,.2)}
 .update-status{text-align:center;min-height:18px;margin:12px 0 0;color:#b8d5e3;font-size:12px}
-.update-check-note{margin:12px auto 0;padding:9px 12px;max-width:560px;border:1px solid rgba(146,224,190,.35);border-radius:10px;background:rgba(38,112,83,.2);color:#c8f3da;text-align:center;font-size:12px;line-height:1.45}
 .version-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:10px 13px;border:1px solid rgba(187,239,255,.28);border-radius:11px;background:rgba(56,102,122,.25);font-size:12px;color:#d8edf6}
 .content-version{white-space:nowrap;color:#c7e5ef}.version-notice{color:#a9c1cf;text-align:right}.version-notice.available{color:#ffe28a;font-weight:800}.version-notice.current{color:#a8e7bf}
+.login-form{display:grid;gap:14px;margin:24px auto 0;max-width:500px}
+.password-input{width:100%;height:52px;padding:0 16px;border:1px solid #6f9bb0;border-radius:12px;background:#091724;color:#f5f8fc;font:600 16px Segoe UI,Arial,sans-serif;outline:none}
+.password-input:focus{border-color:#c3f1ff;box-shadow:0 0 0 3px rgba(149,220,245,.16)}
+.remember-row{display:flex;align-items:center;justify-content:center;gap:11px;color:#d6e5ec;font-size:13px;cursor:pointer}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.switch-track{position:absolute;inset:0;border:1px solid #65899c;border-radius:20px;background:#162938;transition:background .2s,border-color .2s;pointer-events:none}
+.switch-track:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#c9e6f0;transition:transform .2s}
+.switch input:checked+.switch-track{border-color:#8ad9bb;background:#267253}
+.switch input:checked+.switch-track:after{transform:translateX(20px)}
+.switch input:focus-visible+.switch-track{outline:2px solid #d5f7ff;outline-offset:3px}
+.login-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.login-actions .btn{width:100%;padding:0 12px}
+.login-status{min-height:20px;margin:14px 0 0;text-align:center;color:#b8d5e3;font-size:13px}
+.login-status.error{color:#ffb1b1}
 .loading{display:none;min-height:320px;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .loading.show{display:flex;animation:fade .5s ease}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -47,14 +61,34 @@ body{display:grid;place-items:center}
 .status{font-size:13px;letter-spacing:1px;color:#d1e8f1}
 .hidden{display:none!important}
 .hint{text-align:center;color:#8da4b3;font-size:11px;line-height:1.45;margin:16px 0 0}
-@media(max-width:560px){.card{padding:30px 22px}.row{align-items:flex-start;flex-direction:column}.select{width:100%}.buttons .btn{flex:1 1 100%}.menu-buttons{grid-template-columns:1fr}.version-strip{align-items:flex-start;flex-direction:column}.version-notice{text-align:left}}
+@media(max-width:560px){.card{padding:30px 22px}.row{align-items:flex-start;flex-direction:column}.select{width:100%}.buttons .btn{flex:1 1 100%}.menu-buttons{grid-template-columns:1fr}.login-actions{grid-template-columns:1fr}.version-strip{align-items:flex-start;flex-direction:column}.version-notice{text-align:left}}
 </style>
 </head>
 <body>
 <div class="bg"></div><div class="snow" id="snow"></div>
 <main id="card" class="card">
-  <section id="launcher">
-    <div class="version-strip"><span>Wersja aplikacji <b id="launcherVersion">1.0.13</b></span><span class="version-notice" id="versionNotice" role="status" aria-live="polite">Sprawdzam dostępność aktualizacji...</span></div>
+  <div class="version-strip"><span>Wersja aplikacji <b id="launcherVersion">1.0.13</b></span><span class="version-notice" id="versionNotice" role="status" aria-live="polite">Sprawdzam dostępność aktualizacji...</span></div>
+  <section id="loginScreen" aria-labelledby="loginTitle">
+    <div class="badge"><i class="dot"></i> OSLO ROLEPLAY <span style="color:#71889a">WL:OFF</span></div>
+    <h1 class="title" id="loginTitle"><span>OSLO</span> CRIME</h1>
+    <p class="subtitle">ZALOGUJ SIĘ, ABY OTWORZYĆ LAUNCHER</p>
+    <form class="login-form" id="loginForm">
+      <label class="hint" for="loginPassword">Hasło dostępu</label>
+      <input class="password-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Wpisz hasło" required>
+      <label class="remember-row" for="rememberPassword">
+        <span class="switch"><input id="rememberPassword" type="checkbox" aria-label="Zapamiętaj hasło"><span class="switch-track"></span></span>
+        <span>Zapamiętaj dostęp na tym komputerze</span>
+      </label>
+      <div class="login-actions">
+        <button class="btn" type="submit">🔒 &nbsp; ZALOGUJ</button>
+        <button class="btn secondary" id="loginUpdateButton" type="button">⟳ &nbsp; SPRAWDŹ AKTUALIZACJE</button>
+      </div>
+    </form>
+    <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
+    <p class="hint">Aktualizację możesz pobrać jeszcze przed zalogowaniem.</p>
+  </section>
+
+  <section id="launcher" class="hidden">
     <div class="badge"><i class="dot"></i> OSLO ROLEPLAY <span style="color:#71889a">WL:OFF</span></div>
     <h1 class="title"><span>OSLO</span> CRIME</h1>
     <p class="subtitle">LAUNCHER • KOŁO LOSUJĄCE</p>
@@ -65,7 +99,6 @@ body{display:grid;place-items:center}
       <button class="btn danger" id="exitButton" type="button">✕ &nbsp; ZAMKNIJ APLIKACJĘ</button>
     </div>
     <p class="update-status" id="updateStatus" role="status" aria-live="polite"></p>
-    <p class="update-check-note">Test aktualizacji GitHub: jeśli widzisz ten komunikat, launcher pobrał nowe pliki.</p>
     <p class="hint">Ustawienia zmienisz w dowolnym momencie. Launcher zapamięta je na tym komputerze.</p>
   </section>
 
@@ -102,12 +135,18 @@ const mode=document.getElementById('mode');
 const snowToggle=document.getElementById('snowToggle');
 const launcher=document.getElementById('launcher');
 const settingsPanel=document.getElementById('settingsPanel');
+const loginScreen=document.getElementById('loginScreen');
+const rememberPassword=document.getElementById('rememberPassword');
 const installedVersion='1.0.13';
 function save(){try{localStorage.setItem('osloLauncher',JSON.stringify({mode:mode.value,snow:snowToggle.checked}))}catch{}}
 function applyMode(){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value)}
 function applySnow(){document.getElementById('snow').classList.toggle('off',!snowToggle.checked)}
 try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');if(saved.mode==='window'||saved.mode==='full')mode.value=saved.mode;snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{snowToggle.checked=true}
 applySnow();applyMode();
+function showLauncher(){loginScreen.classList.add('hidden');launcher.classList.remove('hidden')}
+function setLoginMessage(message,error=false){const el=document.getElementById('loginStatus');if(el){el.textContent=message;el.classList.toggle('error',error)}}
+try{if(localStorage.getItem('osloPasswordRemembered')==='1')showLauncher()}catch{}
+document.getElementById('loginForm').addEventListener('submit',event=>{event.preventDefault();const password=document.getElementById('loginPassword');if(password.value==='MAFIAOSLORP'){try{if(rememberPassword.checked)localStorage.setItem('osloPasswordRemembered','1');else localStorage.removeItem('osloPasswordRemembered')}catch{}setLoginMessage('Hasło poprawne. Otwieram launcher...');showLauncher();password.value='';document.getElementById('startButton').focus()}else{setLoginMessage('Nieprawidłowe hasło. Spróbuj ponownie.',true);password.value='';password.focus()}});
 mode.addEventListener('change',()=>{});snowToggle.addEventListener('change',()=>{});
 document.getElementById('settingsButton').onclick=()=>{launcher.classList.add('hidden');settingsPanel.classList.remove('hidden')};
 document.getElementById('backButton').onclick=()=>{try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');mode.value=saved.mode==='full'?'full':'window';snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{mode.value='window';snowToggle.checked=true}settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
@@ -116,12 +155,16 @@ function setVersionNotice(message,state=''){const el=document.getElementById('ve
 function compareVersions(left,right){const a=String(left).split('.').map(Number),b=String(right).split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 let updateRequired=false;
 function setStartLocked(locked){const start=document.getElementById('startButton');if(start)start.disabled=locked}
-async function checkAvailableVersion(){const button=document.getElementById('updateButton');const start=document.getElementById('startButton');if(start)start.disabled=true;button.disabled=true;try{const feed='https://raw.githubusercontent.com/tombr4ider2201-bot/APLIKACJA-KOLO/main/latest-version.json?t='+Date.now();const response=await fetch(feed,{cache:'no-store'});if(!response.ok)throw new Error('version feed unavailable');const info=await response.json();const latest=String(info.version||'').replace(/^v/i,'');if(!latest)throw new Error('invalid version feed');updateRequired=compareVersions(latest,installedVersion)>0;if(updateRequired){setVersionNotice('Dostępna nowa aktualizacja: '+latest,'available');button.textContent='⬇  POBIERZ AKTUALIZACJĘ '+latest}else{setVersionNotice('Masz aktualną wersję.','current');button.textContent='⟳  SPRAWDŹ AKTUALIZACJE'}setStartLocked(updateRequired)}catch{updateRequired=true;setVersionNotice('Nie udało się sprawdzić aktualizacji. Sprawdź połączenie i spróbuj ponownie.');button.textContent='⟳  PONÓW SPRAWDZANIE';setStartLocked(true)}finally{button.disabled=false}}
-document.getElementById('updateButton').onclick=()=>{const button=document.getElementById('updateButton');button.disabled=true;document.getElementById('updateStatus').textContent='Pobieram i od razu stosuję aktualizację...';setVersionNotice('Pobieram i stosuję aktualizację...');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('update');else{document.getElementById('updateStatus').textContent='Aktualizacje są dostępne po uruchomieniu programu.';button.disabled=false}};
-document.getElementById('exitButton').onclick=()=>{const button=document.getElementById('exitButton');button.disabled=true;button.textContent='⏳  ZAMYKANIE...';save();try{if(window.chrome&&window.chrome.webview){window.chrome.webview.postMessage('exit');setTimeout(()=>{try{window.close()}catch{}},100)}else{window.close();setTimeout(()=>{if(!window.closed){document.getElementById('updateStatus').textContent='Zamknij okno przyciskiem X na pasku tytułu.';button.disabled=false;button.textContent='✕  ZAMKNIJ APLIKACJĘ'}},500)}}catch{button.disabled=false;button.textContent='✕  ZAMKNIJ APLIKACJĘ'}};
+function setUpdateButtonLabels(label,disabled=false){for(const id of ['updateButton','loginUpdateButton']){const button=document.getElementById(id);if(button){button.textContent=label;button.disabled=disabled}}}
+async function checkAvailableVersion(){const start=document.getElementById('startButton');if(start)start.disabled=true;setUpdateButtonLabels('Sprawdzam aktualizacje...',true);try{const feed='https://raw.githubusercontent.com/tombr4ider2201-bot/APLIKACJA-KOLO/main/latest-version.json?t='+Date.now();const response=await fetch(feed,{cache:'no-store'});if(!response.ok)throw new Error('version feed unavailable');const info=await response.json();const latest=String(info.version||'').replace(/^v/i,'');if(!latest)throw new Error('invalid version feed');updateRequired=compareVersions(latest,installedVersion)>0;if(updateRequired){setVersionNotice('Dostępna nowa aktualizacja: '+latest,'available');setUpdateButtonLabels('⬇  POBIERZ AKTUALIZACJĘ '+latest);setLoginMessage('Dostępna jest aktualizacja '+latest+'. Możesz pobrać ją przed zalogowaniem.')}else{setVersionNotice('Masz aktualną wersję.','current');setUpdateButtonLabels('⟳  SPRAWDŹ AKTUALIZACJE');setLoginMessage('Wpisz hasło, aby przejść do menu launchera.')}setStartLocked(updateRequired)}catch{updateRequired=true;setVersionNotice('Nie udało się sprawdzić aktualizacji. Sprawdź połączenie i spróbuj ponownie.');setUpdateButtonLabels('⟳  PONÓW SPRAWDZANIE');setLoginMessage('Nie udało się sprawdzić aktualizacji. Możesz ponowić próbę przed zalogowaniem.');setStartLocked(true)}finally{setUpdateButtonLabels(document.getElementById('loginUpdateButton').textContent,false)}}
+function requestUpdate(){setUpdateButtonLabels('⏳  POBIERAM AKTUALIZACJĘ...',true);document.getElementById('updateStatus').textContent='Pobieram i od razu stosuję aktualizację...';setLoginMessage('Pobieram aktualizację. Poczekaj na jej zastosowanie...');setVersionNotice('Pobieram i stosuję aktualizację...');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('update');else{setLoginMessage('Aktualizacje są dostępne po uruchomieniu programu.',true);setUpdateButtonLabels('⟳  SPRAWDŹ AKTUALIZACJE')}}
+document.getElementById('updateButton').onclick=requestUpdate;
+document.getElementById('loginUpdateButton').onclick=requestUpdate;
+function exitApplication(){try{if(window.chrome&&window.chrome.webview){window.chrome.webview.postMessage('exit');setTimeout(()=>{try{window.close()}catch{}},100)}else window.close()}catch{}}
+document.getElementById('exitButton').onclick=()=>{save();exitApplication()};
 document.getElementById('startButton').onclick=()=>{if(updateRequired){document.getElementById('updateStatus').textContent='Najpierw pobierz dostępną aktualizację.';return}save();if(new URLSearchParams(location.search).get('return')==='1'){location.href='kolo_losujace_discord.html';return}launcher.classList.add('hidden');document.getElementById('loading').classList.add('show');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('start|'+mode.value);else location.href='kolo_losujace_discord.html'};
-window.showUpdateMessage=message=>{const el=document.getElementById('updateStatus');if(el)el.textContent=message;const ok=message.indexOf('aktualną')>=0||message.indexOf('pobrana i zastosowana')>=0;if(ok){updateRequired=false;setStartLocked(false)}setVersionNotice(message,ok?'current':'');const button=document.getElementById('updateButton');button.textContent='⟳  SPRAWDŹ AKTUALIZACJE';button.disabled=false};
-if(new URLSearchParams(location.search).get('updated')==='1')window.showUpdateMessage('Aktualizacja pobrana i zastosowana.');else checkAvailableVersion();
+window.showUpdateMessage=message=>{const el=document.getElementById('updateStatus');if(el)el.textContent=message;setLoginMessage(message);const ok=message.indexOf('aktualną')>=0||message.indexOf('pobrana i zastosowana')>=0;if(ok){updateRequired=false;setStartLocked(false);setVersionNotice(message,'current')}else setVersionNotice(message);setUpdateButtonLabels('⟳  SPRAWDŹ AKTUALIZACJE')};
+if(new URLSearchParams(location.search).get('updated')==='1')window.showUpdateMessage('Aktualizacja pobrana i zastosowana.');checkAvailableVersion();
 window.setProgress=(pct,msg)=>{document.getElementById('fill').style.width=Math.max(0,Math.min(100,pct))+'%';document.getElementById('status').textContent=msg};
 window.finishLoading=msg=>{window.setProgress(100,msg);document.getElementById('spinner').classList.add('off');setTimeout(()=>{document.getElementById('card').classList.add('leave')},450)};
 </script>
