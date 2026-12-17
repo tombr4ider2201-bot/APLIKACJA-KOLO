@@ -58,7 +58,7 @@ function normalize(value){return value.toLowerCase().trim().replace(/\s+/g,"")}
 function filterRows(){
 const query=normalize(search.value),wanted=occupancyFilter.value;
 let exact=null;
-const match=query.match(/^org(\\d{1,2})$/i);
+const match=query.match(/^org(\d{1,2})$/i);
 if(match){const n=Number(match[1]);if(n>=1&&n<=99)exact="org"+n}
 let count=0;
 for(const [name,row] of rows){
