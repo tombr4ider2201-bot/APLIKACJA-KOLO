@@ -1,11 +1,11 @@
-# Oslo Roleplay — aktualizacje koła
+# Oslo Roleplay — aktualizacje
 
 Netlify buduje kanał aktualizacji przy każdym wdrożeniu repozytorium.
 
-- Źródłem koła jest `kolo_losujace_discord.html`.
+- `menu_start.html` zawiera ekran launchera; `kolo_losujace_discord.html` zawiera koło.
 - Obrazy kart są w folderze `kolo_karty`.
-- Skrypt budowania tworzy `public/content.zip` i `public/version.json`.
-- Launcher pobiera nowszy plik koła i obrazki kart przy kolejnym starcie.
-- Przy każdej zmianie zwiększ numer w `update-version.json`, np. z `1.0.1` na `1.0.2`, i zatwierdź zmianę razem z aktualizowanym HTML lub obrazkami.
+- Skrypt budowania tworzy `public/content.zip` oraz `public/version.json`.
+- Po kliknięciu START aplikacja pobiera opublikowane zmiany ekranu launchera, koła i obrazków kart.
+- Przy każdej aktualizacji zmień pliki, zwiększ numer w `update-version.json` i opublikuj wdrożenie Netlify. Użytkownik nie musi ponownie instalować aplikacji, by otrzymać te zmiany.
 
-Obraz animowanego tła pozostaje w instalatorze; aktualizacje kanału obejmują stronę koła i obrazki kart.
+Pierwszą wersję aplikacji trzeba zainstalować. Zmiany w natywnym programie Windows wymagają nowego instalatora; aktualizacje kanału obejmują ekran launchera w HTML, koło i obrazki kart.
