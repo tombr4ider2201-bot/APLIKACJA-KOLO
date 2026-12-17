@@ -1,0 +1,9 @@
+name = "aplikacja-kolo"
+main = "github-worker.js"
+compatibility_date = "2026-12-17"
+workers_dev = true
+
+[vars]
+GITHUB_OWNER = "tombr4ider2201-bot"
+GITHUB_REPO = "APLIKACJA-KOLO"
+GITHUB_BRANCH = "main"
