@@ -53,7 +53,7 @@ body{display:grid;place-items:center}
 <div class="bg"></div><div class="snow" id="snow"></div>
 <main id="card" class="card">
   <section id="launcher">
-    <div class="version-strip"><span>Wersja launchera <b id="launcherVersion">1.0.13</b></span><span class="content-version">Wersja zawartości <b id="contentVersion">1.0.13</b></span><span class="version-notice" id="versionNotice" role="status" aria-live="polite">Sprawdzam dostępność aktualizacji...</span></div>
+    <div class="version-strip"><span>Wersja aplikacji <b id="launcherVersion">1.0.13</b></span><span class="version-notice" id="versionNotice" role="status" aria-live="polite">Sprawdzam dostępność aktualizacji...</span></div>
     <div class="badge"><i class="dot"></i> OSLO ROLEPLAY <span style="color:#71889a">WL:OFF</span></div>
     <h1 class="title"><span>OSLO</span> CRIME</h1>
     <p class="subtitle">LAUNCHER • KOŁO LOSUJĄCE</p>
@@ -106,10 +106,10 @@ function applyMode(){if(window.chrome&&window.chrome.webview)window.chrome.webvi
 function applySnow(){document.getElementById('snow').classList.toggle('off',!snowToggle.checked)}
 try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');if(saved.mode==='window'||saved.mode==='full')mode.value=saved.mode;snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{snowToggle.checked=true}
 applySnow();applyMode();
-mode.addEventListener('change',()=>{save();applyMode()});snowToggle.addEventListener('change',()=>{save();applySnow()});
+mode.addEventListener('change',()=>{});snowToggle.addEventListener('change',()=>{});
 document.getElementById('settingsButton').onclick=()=>{launcher.classList.add('hidden');settingsPanel.classList.remove('hidden')};
-document.getElementById('backButton').onclick=()=>{save();applySnow();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value);settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
-document.getElementById('saveSettings').onclick=()=>{save();applySnow();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value);settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
+document.getElementById('backButton').onclick=()=>{try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');mode.value=saved.mode==='full'?'full':'window';snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{mode.value='window';snowToggle.checked=true}settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
+document.getElementById('saveSettings').onclick=()=>{save();applySnow();applyMode();settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
 function setVersionNotice(message,state=''){const el=document.getElementById('versionNotice');if(el){el.textContent=message;el.classList.remove('available','current');if(state)el.classList.add(state)}}
 function compareVersions(left,right){const a=String(left).split('.').map(Number),b=String(right).split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 let updateRequired=false;

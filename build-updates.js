@@ -84,6 +84,13 @@ let menuSource = fs.readFileSync(menu, "utf8");
 const installedVersionPattern = /const installedVersion='[^']*';/;
 if (!installedVersionPattern.test(menuSource)) throw new Error("Missing installed version marker in menu_start.html");
 menuSource = menuSource.replace(installedVersionPattern, "const installedVersion='" + contentVersion + "';");
+const appVersionLabel = '<b id="launcherVersion">';
+const appVersionStart = menuSource.indexOf(appVersionLabel);
+if (appVersionStart < 0) throw new Error("Missing app version label in menu_start.html");
+const appVersionEnd = menuSource.indexOf("</b>", appVersionStart);
+if (appVersionEnd < 0) throw new Error("Invalid app version label in menu_start.html");
+menuSource = menuSource.slice(0, appVersionStart) + appVersionLabel + contentVersion + menuSource.slice(appVersionEnd);
+
 const contentVersionLabel = '<b id="contentVersion">';
 const contentVersionStart = menuSource.indexOf(contentVersionLabel);
 if (contentVersionStart < 0) throw new Error("Missing content version label in menu_start.html");
