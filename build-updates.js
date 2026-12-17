@@ -7,10 +7,6 @@ const output = path.join(root, "public");
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 
-const sourceName = "kolo_losujace_discord.html";
-const sourcePath = path.join(root, sourceName);
-if (!fs.existsSync(sourcePath)) throw new Error("Missing wheel source: " + sourceName);
-
 function crc32(buf) {
   let c = 0xffffffff;
   for (const byte of buf) {
@@ -66,8 +62,18 @@ function makeZip(entries) {
   return Buffer.concat([...local, centralData, end]);
 }
 
-const zip = makeZip([{ name: sourceName, data: fs.readFileSync(sourcePath) }]);
-fs.writeFileSync(path.join(output, "content.zip"), zip);
+const wheel = path.join(root, "kolo_losujace_discord.html");
+const cardsDir = path.join(root, "kolo_karty");
+if (!fs.existsSync(wheel) || !fs.existsSync(cardsDir)) {
+  throw new Error("Missing wheel source or kolo_karty folder");
+}
+const entries = [{ name: "kolo_losujace_discord.html", data: fs.readFileSync(wheel) }];
+for (const name of fs.readdirSync(cardsDir).sort()) {
+  const file = path.join(cardsDir, name);
+  if (fs.statSync(file).isFile()) entries.push({ name: "kolo_karty/" + name, data: fs.readFileSync(file) });
+}
+
+fs.writeFileSync(path.join(output, "content.zip"), makeZip(entries));
 const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
 fs.writeFileSync(path.join(output, "version.json"), JSON.stringify({
   version: version.version,
