@@ -2,10 +2,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
 
+
 const root = __dirname;
 const output = path.join(root, "public");
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
+
 
 function crc32(buf) {
   let c = 0xffffffff;
@@ -27,7 +29,7 @@ function makeZip(entries) {
   let offset = 0;
   const stamp = dosDateTime(new Date());
   for (const entry of entries) {
-    const name = Buffer.from(entry.name.replace(/\\/g, "/"), "utf8");
+    const name = Buffer.from(entry.name, "utf8");
     const plain = entry.data;
     const packed = zlib.deflateRawSync(plain, { level: 9 });
     const crc = crc32(plain);
@@ -70,9 +72,11 @@ if (!fs.existsSync(wheel) || !fs.existsSync(cardsDir)) {
 const menu = path.join(root, "menu_start.html");
 const orgPage = path.join(root, "org_oski.html");
 const rulesPage = path.join(root, "regulamin_crime.html");
+const animatedBackground = path.join(root, "crime_GIF.gif");
 if (!fs.existsSync(menu)) throw new Error("Missing launcher source: menu_start.html");
 if (!fs.existsSync(orgPage)) throw new Error("Missing org page source: org_oski.html");
 if (!fs.existsSync(rulesPage)) throw new Error("Missing crime rules source: regulamin_crime.html");
+if (!fs.existsSync(animatedBackground)) throw new Error("Missing animated background: crime_GIF.gif");
 const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
 if (process.env.UPDATE_VERSION) version.version = process.env.UPDATE_VERSION;
 const contentVersion = String(version.version);
@@ -97,7 +101,8 @@ const entries = [
   { name: "menu_start.html", data: Buffer.from(menuSource, "utf8") },
   { name: "kolo_losujace_discord.html", data: fs.readFileSync(wheel) },
   { name: "org_oski.html", data: fs.readFileSync(orgPage) },
-  { name: "regulamin_crime.html", data: fs.readFileSync(rulesPage) }
+  { name: "regulamin_crime.html", data: fs.readFileSync(rulesPage) },
+  { name: "crime_GIF.gif", data: fs.readFileSync(animatedBackground) }
 ];
 for (const name of fs.readdirSync(cardsDir).sort()) {
   const file = path.join(cardsDir, name);
