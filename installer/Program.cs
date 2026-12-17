@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
+using Microsoft.Win32;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
@@ -65,13 +66,22 @@ internal sealed class SetupWindow : Form
                 using (var archive = ZipFile.OpenRead(zipPath)) ExtractContent(archive, installDir);
                 File.WriteAllText(Path.Combine(installDir, "content-version.txt"), tag);
 
-                SetStatus("Instaluję wymagany składnik Microsoft WebView2...");
-                await client.DownloadFileTaskAsync(new Uri(WebViewBootstrapper), runtimePath);
-                using (var process = Process.Start(new ProcessStartInfo(runtimePath, "/silent /install") { UseShellExecute = true }))
+                if (!IsWebView2RuntimeInstalled())
                 {
-                    if (process == null) throw new Exception("Nie udało się uruchomić instalatora WebView2.");
-                    await Task.Run(() => process.WaitForExit());
-                    if (process.ExitCode != 0 && process.ExitCode != 3010) throw new Exception("Instalacja WebView2 zakończyła się błędem.");
+                    SetStatus("Instaluję wymagany składnik Microsoft WebView2...");
+                    await client.DownloadFileTaskAsync(new Uri(WebViewBootstrapper), runtimePath);
+                    using (var process = Process.Start(new ProcessStartInfo(runtimePath, "/silent /install") { UseShellExecute = false, CreateNoWindow = true }))
+                    {
+                        if (process == null) throw new Exception("Nie udało się uruchomić instalatora WebView2.");
+                        await Task.Run(() => process.WaitForExit());
+                        int exitCode = process.ExitCode;
+                        if (exitCode != 0 && exitCode != 3010 && !IsWebView2RuntimeInstalled())
+                        {
+                            string code = "WebView2 nie został zainstalowany. Kod błędu: " + exitCode + " (0x" + unchecked((uint)exitCode).ToString("X8") + ").";
+                            throw new Exception(code + " Zainstaluj Microsoft Edge WebView2 Runtime i uruchom instalator ponownie.");
+                        }
+                    }
+                    if (!IsWebView2RuntimeInstalled()) throw new Exception("Instalator WebView2 zakończył pracę, ale składnik nadal nie jest wykryty.");
                 }
 
                 SetStatus("Tworzę skrót na pulpicie...");
@@ -88,6 +98,37 @@ internal sealed class SetupWindow : Form
             progress.Style = ProgressBarStyle.Continuous; progress.Value = 0;
             SetStatus("Instalacja nie powiodła się.");
             MessageBox.Show(this, ex.Message + Environment.NewLine + Environment.NewLine + "Sprawdź połączenie z internetem i uruchom instalator ponownie.", "Instalator Oslo Roleplay", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private static bool IsWebView2RuntimeInstalled()
+    {
+        const string runtimeKey = @"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+        try
+        {
+            foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+            {
+                using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                {
+                    if (HasRuntimeVersion(machine, runtimeKey)) return true;
+                }
+            }
+            using (var currentUser = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Default))
+            {
+                if (HasRuntimeVersion(currentUser, runtimeKey)) return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static bool HasRuntimeVersion(RegistryKey root, string path)
+    {
+        using (var key = root.OpenSubKey(path))
+        {
+            if (key == null) return false;
+            Version version;
+            return Version.TryParse(Convert.ToString(key.GetValue("pv")), out version) && version > new Version(0, 0, 0, 0);
         }
     }
 
