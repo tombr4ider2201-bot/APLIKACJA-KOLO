@@ -43,3 +43,47 @@ spin.onclick=()=>{if(busy||winnerOpen||!names.length)return;busy=true;render();s
 document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();if(busy||winnerOpen)return;const nameField=document.getElementById('newName'),imageField=document.getElementById('newImage'),name=nameField.value.trim(),file=imageField.files[0];if(!name){nameField.focus();return}const addCard=image=>{names.push(name);cardImages.push(image||'');setEqual();nameField.value='';imageField.value='';render();nameField.focus()};if(file){const reader=new FileReader();reader.onload=()=>addCard(String(reader.result));reader.onerror=()=>alert('Nie udało się odczytać obrazka.');reader.readAsDataURL(file)}else addCard('')});
 document.getElementById('backToMenu').onclick=()=>{if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('menu');else window.location.href='menu_start.html?return=1'};document.getElementById('reset').onclick=()=>{if(busy)return;closeCardModal();closeWinner();historyItems=[];renderHistory();angle=0;canvas.style.transition='none';draw();winner.textContent='Czekam na losowanie';status.textContent='Kliknij LOSUJ';spin.textContent='🎲 LOSUJ!';render()};document.getElementById('resetPercentages').onclick=()=>{if(busy||winnerOpen)return;setEqual();render()};loadTemplate(0);
 const categoryChooser=document.getElementById('categoryChooser');const categoryGrid=document.getElementById('categoryGrid');const orgPage=document.getElementById('orgPage');const orgList=document.getElementById('orgList');const categoryPlaceholder=document.getElementById('categoryPlaceholder');const categoryPlaceholderTitle=document.getElementById('categoryPlaceholderTitle');const categoryLabels={rules:'Regulamin crime',blacklist:'Blacklista OG'};function showCategoryChooser(){document.body.classList.add('category-mode');categoryChooser.hidden=false;categoryGrid.hidden=false;orgPage.hidden=true;categoryPlaceholder.hidden=true}let orgPlots={};try{orgPlots=JSON.parse(localStorage.getItem('osloOrgPlots')||'{}')||{}}catch{}for(let index=1;index<=99;index++){const name='org'+index;const row=document.createElement('div');row.className='org-row';const label=document.createElement('label');label.className='org-name';label.textContent=name;label.htmlFor='plot-'+name;const input=document.createElement('input');input.className='org-plot';input.id='plot-'+name;input.type='text';input.maxLength=80;input.placeholder='Działka';input.value=typeof orgPlots[name]==='string'?orgPlots[name]:'';const saveButton=document.createElement('button');saveButton.className='org-save';saveButton.type='button';saveButton.textContent='Zapisz';const status=document.createElement('span');status.className='org-status';status.setAttribute('aria-live','polite');const savePlot=()=>{orgPlots[name]=input.value.trim();try{localStorage.setItem('osloOrgPlots',JSON.stringify(orgPlots));status.textContent='Zapisano';setTimeout(()=>{status.textContent=''},1800)}catch{status.textContent='Nie udało się zapisać'}};saveButton.addEventListener('click',savePlot);input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();savePlot()}});row.append(label,input,saveButton,status);orgList.appendChild(row)}document.querySelectorAll('.category-choice').forEach(button=>button.addEventListener('click',()=>{const category=button.dataset.category;if(category==='wheel'){categoryChooser.hidden=true;document.body.classList.remove('category-mode');return}if(category==='org'){categoryGrid.hidden=true;categoryPlaceholder.hidden=true;orgPage.hidden=false;return}categoryGrid.hidden=true;categoryPlaceholderTitle.textContent=categoryLabels[category]||'Zakładka';categoryPlaceholder.hidden=false}));document.getElementById('categoryBack').addEventListener('click',()=>{categoryPlaceholder.hidden=true;categoryGrid.hidden=false});document.getElementById('orgBack').addEventListener('click',()=>{orgPage.hidden=true;categoryGrid.hidden=false});document.getElementById('backLauncher').addEventListener('click',()=>{if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('menu');else window.location.href='menu_start.html'});document.getElementById('backToMenu').onclick=showCategoryChooser;})();</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
