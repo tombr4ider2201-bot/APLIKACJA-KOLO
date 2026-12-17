@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 class Oslo : Form
 {
-    const string ReleaseApi = "https://api.github.com/repos/tombr4ider2201-bot/APLIKACJA-KOLO/releases/latest";
+    const string VersionFeed = "https://raw.githubusercontent.com/tombr4ider2201-bot/APLIKACJA-KOLO/main/latest-version.json";
     WebView2 view;
     string baseDir, wheelPath, webViewData;
     bool busy, updateBusy;
@@ -156,30 +156,17 @@ class Oslo : Form
         using (var client = new WebClient())
         {
             client.Headers[HttpRequestHeader.UserAgent] = "OsloRoleplayLauncher/1.0";
-            client.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
-            string releaseText = await client.DownloadStringTaskAsync(new Uri(ReleaseApi));
+            string feedUrl = VersionFeed + "?t=" + DateTime.UtcNow.Ticks;
+            string releaseText = await client.DownloadStringTaskAsync(new Uri(feedUrl));
             var manifest = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(releaseText);
             Version remoteVersion, localVersion;
-            string tag = Convert.ToString(manifest["tag_name"]).TrimStart('v', 'V');
+            string tag = Convert.ToString(manifest["version"]).TrimStart('v', 'V');
             if (!Version.TryParse(tag, out remoteVersion)) throw new Exception("Invalid update version");
             string versionFile = Path.Combine(baseDir, "content-version.txt");
             if (!Version.TryParse(File.Exists(versionFile) ? File.ReadAllText(versionFile) : "1.0.0", out localVersion)) localVersion = new Version(1, 0, 0);
             if (remoteVersion <= localVersion) return false;
 
-            var assets = manifest["assets"] as System.Collections.ArrayList;
-            string packageUrl = null;
-            if (assets != null)
-            {
-                foreach (var item in assets)
-                {
-                    var asset = item as Dictionary<string, object>;
-                    if (asset != null && String.Equals(Convert.ToString(asset["name"]), "content.zip", StringComparison.OrdinalIgnoreCase))
-                    {
-                        packageUrl = Convert.ToString(asset["browser_download_url"]);
-                        break;
-                    }
-                }
-            }
+            string packageUrl = "https://github.com/tombr4ider2201-bot/APLIKACJA-KOLO/releases/download/v" + remoteVersion + "/content.zip";
             Uri packageUri;
             if (!Uri.TryCreate(packageUrl, UriKind.Absolute, out packageUri)) throw new Exception("Release package not found");
             string zipPath = Path.Combine(Path.GetTempPath(), "OsloRoleplay-content.zip");
