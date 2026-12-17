@@ -53,7 +53,7 @@ body{display:grid;place-items:center}
 <div class="bg"></div><div class="snow" id="snow"></div>
 <main id="card" class="card">
   <section id="launcher">
-    <div class="version-strip"><span>Wersja launchera <b id="launcherVersion">1.0.11</b></span><span class="version-notice" id="versionNotice" role="status" aria-live="polite">Sprawdzam dostępność aktualizacji...</span></div>
+    <div class="version-strip"><span>Wersja launchera <b id="launcherVersion">1.0.12</b></span><span class="version-notice" id="versionNotice" role="status" aria-live="polite">Sprawdzam dostępność aktualizacji...</span></div>
     <div class="badge"><i class="dot"></i> OSLO ROLEPLAY <span style="color:#71889a">WL:OFF</span></div>
     <h1 class="title"><span>OSLO</span> CRIME</h1>
     <p class="subtitle">LAUNCHER • KOŁO LOSUJĄCE</p>
@@ -100,11 +100,13 @@ const mode=document.getElementById('mode');
 const snowToggle=document.getElementById('snowToggle');
 const launcher=document.getElementById('launcher');
 const settingsPanel=document.getElementById('settingsPanel');
-const installedVersion='1.0.11';
+const installedVersion='1.0.12';
 function save(){try{localStorage.setItem('osloLauncher',JSON.stringify({mode:mode.value,snow:snowToggle.checked}))}catch{}}
+function applyMode(){if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value)}
 function applySnow(){document.getElementById('snow').classList.toggle('off',!snowToggle.checked)}
-try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');if(saved.mode)mode.value=saved.mode;snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{snowToggle.checked=true}
-applySnow();
+try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');if(saved.mode==='window'||saved.mode==='full')mode.value=saved.mode;snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{snowToggle.checked=true}
+applySnow();applyMode();
+mode.addEventListener('change',()=>{save();applyMode()});snowToggle.addEventListener('change',()=>{save();applySnow()});
 document.getElementById('settingsButton').onclick=()=>{launcher.classList.add('hidden');settingsPanel.classList.remove('hidden')};
 document.getElementById('backButton').onclick=()=>{save();applySnow();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value);settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
 document.getElementById('saveSettings').onclick=()=>{save();applySnow();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value);settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
@@ -112,7 +114,7 @@ function setVersionNotice(message,state=''){const el=document.getElementById('ve
 function compareVersions(left,right){const a=String(left).split('.').map(Number),b=String(right).split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1}return 0}
 async function checkAvailableVersion(){try{const response=await fetch('https://oslorppp.netlify.app/version.json?check='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('version unavailable');const info=await response.json();const latest=String(info.version||'');if(compareVersions(latest,installedVersion)>0){setVersionNotice('Dostępna nowa aktualizacja: '+latest,'available');document.getElementById('updateButton').textContent='⬇  POBIERZ AKTUALIZACJĘ '+latest}else{setVersionNotice('Masz aktualną wersję.','current')}}catch{setVersionNotice('Sprawdź aktualizacje przyciskiem lub START.')}}
 document.getElementById('updateButton').onclick=()=>{document.getElementById('updateStatus').textContent='Sprawdzam aktualizacje...';setVersionNotice('Sprawdzam i pobieram aktualizacje...');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('update');else document.getElementById('updateStatus').textContent='Aktualizacje dostępne w aplikacji.'};
-document.getElementById('exitButton').onclick=()=>{if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('exit');else window.close()};
+document.getElementById('exitButton').onclick=()=>{const button=document.getElementById('exitButton');button.disabled=true;button.textContent='⏳  ZAMYKANIE...';save();try{if(window.chrome&&window.chrome.webview){window.chrome.webview.postMessage('exit');setTimeout(()=>{try{window.close()}catch{}},100)}else{window.close();setTimeout(()=>{if(!window.closed){document.getElementById('updateStatus').textContent='Zamknij okno przyciskiem X na pasku tytułu.';button.disabled=false;button.textContent='✕  ZAMKNIJ APLIKACJĘ'}},500)}}catch{button.disabled=false;button.textContent='✕  ZAMKNIJ APLIKACJĘ'}};
 document.getElementById('startButton').onclick=()=>{save();if(new URLSearchParams(location.search).get('return')==='1'){location.href='kolo_losujace_discord.html';return}launcher.classList.add('hidden');document.getElementById('loading').classList.add('show');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('start|'+mode.value);else location.href='kolo_losujace_discord.html'};
 window.showUpdateMessage=message=>{const el=document.getElementById('updateStatus');if(el)el.textContent=message;setVersionNotice(message,message.indexOf('aktualną')>=0?'current':'')};
 if(new URLSearchParams(location.search).get('updated')==='1')window.showUpdateMessage('Aktualizacja pobrana i zastosowana.');else checkAvailableVersion();
