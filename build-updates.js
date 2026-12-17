@@ -67,7 +67,12 @@ const cardsDir = path.join(root, "kolo_karty");
 if (!fs.existsSync(wheel) || !fs.existsSync(cardsDir)) {
   throw new Error("Missing wheel source or kolo_karty folder");
 }
-const entries = [{ name: "kolo_losujace_discord.html", data: fs.readFileSync(wheel) }];
+const menu = path.join(root, "menu_start.html");
+if (!fs.existsSync(menu)) throw new Error("Missing launcher source: menu_start.html");
+const entries = [
+  { name: "menu_start.html", data: fs.readFileSync(menu) },
+  { name: "kolo_losujace_discord.html", data: fs.readFileSync(wheel) }
+];
 for (const name of fs.readdirSync(cardsDir).sort()) {
   const file = path.join(cardsDir, name);
   if (fs.statSync(file).isFile()) entries.push({ name: "kolo_karty/" + name, data: fs.readFileSync(file) });
