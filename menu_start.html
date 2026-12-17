@@ -33,6 +33,7 @@ body{display:grid;place-items:center}
 .menu-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.menu-buttons .btn{width:100%;padding:0 12px}
 .btn.danger{border-color:rgba(255,154,158,.75);background:linear-gradient(180deg,#ffb1b1,#df545c);color:#2c090d;box-shadow:0 7px 22px rgba(226,54,67,.2)}
 .update-status{text-align:center;min-height:18px;margin:12px 0 0;color:#b8d5e3;font-size:12px}
+.update-check-note{margin:12px auto 0;padding:9px 12px;max-width:560px;border:1px solid rgba(146,224,190,.35);border-radius:10px;background:rgba(38,112,83,.2);color:#c8f3da;text-align:center;font-size:12px;line-height:1.45}
 .version-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:10px 13px;border:1px solid rgba(187,239,255,.28);border-radius:11px;background:rgba(56,102,122,.25);font-size:12px;color:#d8edf6}
 .content-version{white-space:nowrap;color:#c7e5ef}.version-notice{color:#a9c1cf;text-align:right}.version-notice.available{color:#ffe28a;font-weight:800}.version-notice.current{color:#a8e7bf}
 .loading{display:none;min-height:320px;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -64,6 +65,7 @@ body{display:grid;place-items:center}
       <button class="btn danger" id="exitButton" type="button">✕ &nbsp; ZAMKNIJ APLIKACJĘ</button>
     </div>
     <p class="update-status" id="updateStatus" role="status" aria-live="polite"></p>
+    <p class="update-check-note">Test aktualizacji GitHub: jeśli widzisz ten komunikat, launcher pobrał nowe pliki.</p>
     <p class="hint">Ustawienia zmienisz w dowolnym momencie. Launcher zapamięta je na tym komputerze.</p>
   </section>
 
