@@ -73,8 +73,20 @@ const rulesPage = path.join(root, "regulamin_crime.html");
 if (!fs.existsSync(menu)) throw new Error("Missing launcher source: menu_start.html");
 if (!fs.existsSync(orgPage)) throw new Error("Missing org page source: org_oski.html");
 if (!fs.existsSync(rulesPage)) throw new Error("Missing crime rules source: regulamin_crime.html");
+const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
+if (process.env.UPDATE_VERSION) version.version = process.env.UPDATE_VERSION;
+const contentVersion = String(version.version);
+if (!/^\\d+\\.\\d+\\.\\d+$/.test(contentVersion)) throw new Error("Invalid update version");
+let menuSource = fs.readFileSync(menu, "utf8");
+const installedVersionPattern = /const installedVersion='[^']*';/;
+if (!installedVersionPattern.test(menuSource)) throw new Error("Missing installed version marker in menu_start.html");
+menuSource = menuSource.replace(installedVersionPattern, "const installedVersion='" + contentVersion + "';");
+const contentVersionPattern = /<b id="contentVersion">[^<]*<\\/b>/;
+if (!contentVersionPattern.test(menuSource)) throw new Error("Missing content version label in menu_start.html");
+menuSource = menuSource.replace(contentVersionPattern, '<b id="contentVersion">' + contentVersion + '</b>');
+
 const entries = [
-  { name: "menu_start.html", data: fs.readFileSync(menu) },
+  { name: "menu_start.html", data: Buffer.from(menuSource, "utf8") },
   { name: "kolo_losujace_discord.html", data: fs.readFileSync(wheel) },
   { name: "org_oski.html", data: fs.readFileSync(orgPage) },
   { name: "regulamin_crime.html", data: fs.readFileSync(rulesPage) }
@@ -85,8 +97,6 @@ for (const name of fs.readdirSync(cardsDir).sort()) {
 }
 
 fs.writeFileSync(path.join(output, "content.zip"), makeZip(entries));
-const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
-if (process.env.UPDATE_VERSION) version.version = process.env.UPDATE_VERSION;
 fs.writeFileSync(path.join(output, "version.json"), JSON.stringify({
   version: version.version,
   package: "content.zip"
