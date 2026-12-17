@@ -91,12 +91,7 @@ const appVersionEnd = menuSource.indexOf("</b>", appVersionStart);
 if (appVersionEnd < 0) throw new Error("Invalid app version label in menu_start.html");
 menuSource = menuSource.slice(0, appVersionStart) + appVersionLabel + contentVersion + menuSource.slice(appVersionEnd);
 
-const contentVersionLabel = '<b id="contentVersion">';
-const contentVersionStart = menuSource.indexOf(contentVersionLabel);
-if (contentVersionStart < 0) throw new Error("Missing content version label in menu_start.html");
-const contentVersionEnd = menuSource.indexOf("</b>", contentVersionStart);
-if (contentVersionEnd < 0) throw new Error("Invalid content version label in menu_start.html");
-menuSource = menuSource.slice(0, contentVersionStart) + contentVersionLabel + contentVersion + menuSource.slice(contentVersionEnd);
+
 
 const entries = [
   { name: "menu_start.html", data: Buffer.from(menuSource, "utf8") },
