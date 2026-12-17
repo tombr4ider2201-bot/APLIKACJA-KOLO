@@ -86,6 +86,7 @@ for (const name of fs.readdirSync(cardsDir).sort()) {
 
 fs.writeFileSync(path.join(output, "content.zip"), makeZip(entries));
 const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
+if (process.env.UPDATE_VERSION) version.version = process.env.UPDATE_VERSION;
 fs.writeFileSync(path.join(output, "version.json"), JSON.stringify({
   version: version.version,
   package: "content.zip"
