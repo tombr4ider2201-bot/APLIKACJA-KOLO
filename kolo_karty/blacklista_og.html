@@ -2,79 +2,32 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blacklist OG • Oslo Roleplay</title>
+<title>Blacklista OG • Oslo Roleplay</title>
 <style>
-:root{color-scheme:dark;--ice:#b9e8f5;--line:#5d8ca0;--panel:rgba(8,24,38,.9);--red:#ed3038}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#edfaff;font:16px "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 18% 0,#294e63 0,transparent 42%),linear-gradient(145deg,#07121d,#0c2638 55%,#111722);padding:26px}
-main{width:min(1120px,100%);margin:auto}.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}.top h1{margin:0;font-size:clamp(25px,4vw,36px);letter-spacing:.04em}.btn{border:1px solid #a9dfef;border-radius:12px;padding:11px 16px;color:#edfbff;background:linear-gradient(#28718b,#16435a);font-weight:750;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.danger{background:#56212b;border-color:#c96c77}.panel{background:var(--panel);border:1px solid #6791a2;border-radius:18px;padding:20px;box-shadow:0 12px 40px #0007;margin-bottom:18px}.panel h2{margin:0 0 15px;font-size:19px;color:var(--ice)}.form{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;color:#b9d1da;font-size:13px;font-weight:650}.field.wide{grid-column:span 2}.field input,.field select,.field textarea,.search{width:100%;border:1px solid #568399;border-radius:9px;background:#0a1c29;color:#f5fcff;padding:11px;font:inherit}.field textarea{min-height:76px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus,.search:focus{outline:2px solid #91def2}.actions{display:flex;align-items:center;gap:10px;margin-top:12px}.listHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.search{max-width:380px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:13px}.person{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px;border:1px solid #426779;border-radius:14px;background:linear-gradient(120deg,#122b3b,#0b1925)}.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#304c59;border:2px solid #90cfe0}.name{font-size:18px;font-weight:800}.sub{color:#a6c1cc;font-size:13px;margin-top:3px;overflow-wrap:anywhere}.status{display:inline-block;margin-top:7px;border-radius:20px;padding:4px 9px;background:#54242b;color:#ffdce0;font-size:12px;font-weight:750}.status.expired{background:#263b45;color:#bfd0d7}.person .row{grid-column:1/-1;color:#c1d6de;font-size:13px;line-height:1.55}.person button{grid-column:1/-1;justify-self:end}.empty{color:#a9c1cb;text-align:center;padding:30px}
-@media(max-width:800px){body{padding:14px}.form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.form{grid-template-columns:1fr}.field.wide{grid-column:auto}.top{flex-wrap:wrap}.listHead{align-items:stretch;flex-direction:column}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(14px,3vw,32px);color:#edfaff;font:16px "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 18% 0,#294e63 0,transparent 42%),linear-gradient(145deg,#07121d,#0c2638 55%,#111722)}main{width:min(980px,100%);margin:auto}.shell{min-height:calc(100vh - 2*clamp(14px,3vw,32px));padding:clamp(18px,3vw,30px);border:1px solid #6791a2;border-radius:20px;background:rgba(8,24,38,.91);box-shadow:0 12px 40px #0007}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:12px;letter-spacing:2px;color:#c9efff}.brand span{color:#8da4b3}.btn{border:1px solid #a9dfef;border-radius:11px;padding:11px 16px;color:#102b3b;background:linear-gradient(#dcf8ff,#91cde0);font-weight:850;cursor:pointer}.btn:hover{filter:brightness(1.08)}.btn.secondary{color:#eaf8ff;background:#122d3d;border-color:#5b8294}.btn.danger{color:#ffe8eb;background:#59242d;border-color:#ba6570}.title{margin:22px 0 3px;font-size:clamp(28px,5vw,40px);font-weight:900}.sub{color:#adc4d2;font-size:14px;margin:0 0 22px}.panel{border:1px solid #476a7a;border-radius:14px;background:#0a1a28;padding:18px;margin-top:16px}.panel h2{margin:0 0 14px;color:#c6efff;font-size:19px}.form{display:grid;grid-template-columns:1.3fr 1.3fr 1.3fr 1fr .9fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px;color:#c5d8e0;font-size:13px;font-weight:700}.field input,.field select,.search{width:100%;height:44px;border:1px solid #568399;border-radius:9px;background:#071522;color:#f5fcff;padding:0 11px;font:inherit}.field input:focus,.field select:focus,.search:focus{outline:2px solid #91def2}.actions{display:flex;align-items:center;gap:10px;margin-top:14px}.message{color:#b9e8f5;font-size:13px;min-height:1em}.listHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.search{max-width:380px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:11px}.person{padding:15px;border:1px solid #426779;border-radius:13px;background:linear-gradient(120deg,#122b3b,#0b1925)}.person h3{margin:0 0 8px;font-size:18px}.details{color:#bfd3dc;font-size:13px;line-height:1.6}.badge{display:inline-block;margin-top:8px;border-radius:20px;padding:4px 9px;background:#54242b;color:#ffdce0;font-size:12px;font-weight:750}.badge.expired{background:#263b45;color:#bfd0d7}.person .btn{display:block;margin:11px 0 0 auto;padding:7px 11px;font-size:12px}.empty{color:#a9c1cb;text-align:center;padding:26px}
+@media(max-width:850px){.form{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}.listHead{align-items:stretch;flex-direction:column}.search{max-width:none}}
 </style></head>
-<body><main>
-<div class="top"><button class="btn" onclick="location.href='../kolo_losujace_discord.html'">← Powrót do zakładek</button><h1>⛔ BLACKLISTA OG</h1></div>
-<section class="panel"><h2>Dodaj osobę do blacklisty</h2>
-<div class="form">
-<label class="field">Nazwa profilu Discord<input id="displayName" placeholder="np. POD3AJ"></label>
-<label class="field">Nazwa użytkownika<input id="username" placeholder="np. kubcio171"></label>
-<label class="field">Discord ID<input id="discordId" inputmode="numeric" placeholder="ID użytkownika"></label>
-<label class="field">Link do profilu<input id="profileUrl" placeholder="discord.com/users/..."></label>
-<label class="field">Data nadania<input id="startDate" type="date"></label>
-<label class="field">Na ile czasu<input id="duration" type="number" min="0" placeholder="np. 7"></label>
-<label class="field">Jednostka<select id="durationUnit"><option value="days">dni</option><option value="hours">godzin</option><option value="months">miesięcy</option><option value="permanent">bezterminowo</option></select></label>
-<label class="field">Wystawiona przez<input id="issuer" placeholder="Nick osoby nadającej"></label>
-<label class="field wide">Powód<textarea id="reason" placeholder="Powód wpisania na blacklistę"></textarea></label>
-<label class="field wide">Avatar (opcjonalny link)<input id="avatarUrl" placeholder="https://..."></label>
-</div><div class="actions"><button id="addBtn" class="btn">＋ Dodaj do listy</button><span id="formMessage" class="sub"></span></div></section>
-<section class="panel"><div class="listHead"><h2>Lista osób</h2><input id="search" class="search" placeholder="Szukaj po nicku, ID, powodzie lub nadającym…"></div><div id="people" class="cards"></div></section>
-</main>
+<body><main><div class="shell">
+<div class="top"><div class="brand">OSLO ROLEPLAY <span>WL:OFF</span></div><button class="btn" onclick="location.href='../kolo_losujace_discord.html'">← POWRÓT DO ZAKŁADEK</button></div>
+<h1 class="title">Blacklista OG</h1><p class="sub">Dodaj wpis i przeglądaj zapisaną listę.</p>
+<section class="panel"><h2>Nowy wpis</h2><div class="form">
+<label class="field">Nazwa profilu<input id="profileName" placeholder="Np. POD3AJ" maxlength="80"></label>
+<label class="field">Wystawiona przez<input id="issuer" placeholder="Nick osoby nadającej" maxlength="80"></label>
+<label class="field">Blacklistę od<input id="startDate" type="date"></label>
+<label class="field">Na ile czasu<input id="duration" type="number" min="0" placeholder="np. 30"></label>
+<label class="field">Wybór czasu<select id="unit"><option value="days">dni</option><option value="hours">godzin</option><option value="months">miesięcy</option><option value="permanent">bezterminowo</option></select></label>
+</div><div class="actions"><button id="save" class="btn">＋ Zapisz wpis</button><button id="clear" class="btn secondary">Wyczyść pola</button><span id="message" class="message"></span></div></section>
+<section class="panel"><div class="listHead"><h2 style="margin:0">Lista blacklist</h2><input id="search" class="search" placeholder="Szukaj po nazwie lub wystawiającym"></div><p id="count" class="sub" style="margin:0 0 12px"></p><div id="list" class="cards"></div></section>
+</div></main>
 <script>
-const KEY='osloBlacklistOG';
-const $=id=>document.getElementById(id);
-let records=[];try{records=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
-function save(){localStorage.setItem(KEY,JSON.stringify(records))}
-function text(value){return String(value||'').trim()}
-function parseDiscord(raw){
- const ids=[...raw.matchAll(/<@!?(\d{17,20})>/g)].map(m=>m[1]);
- const usernames=[...raw.matchAll(/@([A-Za-z0-9_.-]{2,32})/g)].map(m=>m[1]).filter(x=>!/^everyone$|^here$/i.test(x));
- const urls=[...raw.matchAll(/https?:\/\/(?:discord(?:app)?\.com\/users\/)(\d{17,20})/gi)].map(m=>m[1]);
- if(!text($('discordId').value)&& (ids[0]||urls[0])) $('discordId').value=ids[0]||urls[0];
- if(!text($('displayName').value)&&usernames[0]) $('displayName').value=usernames[0];
-}
-function expiry(r){
- if(r.unit==='permanent')return null;
- const d=new Date(r.start+'T00:00:00');if(Number.isNaN(d.getTime()))return null;
- const n=Number(r.duration||0);
- if(r.unit==='hours')d.setHours(d.getHours()+n);else if(r.unit==='months')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n);
- return d;
-}
-function render(){
- const q=text($('search').value).toLocaleLowerCase('pl');const root=$('people');root.replaceChildren();
- const filtered=records.filter(r=>[r.name,r.username,r.id,r.reason,r.issuer].join(' ').toLocaleLowerCase('pl').includes(q));
- if(!filtered.length){root.innerHTML='<div class="empty">Brak pasujących wpisów.</div>';return}
- filtered.forEach(r=>{
-  const card=document.createElement('article');card.className='person';
-  const img=document.createElement('img');img.className='avatar';img.alt='Avatar Discord';img.src=r.avatar||'';
-  img.onerror=()=>{img.removeAttribute('src');img.alt='👤'};
-  const info=document.createElement('div');const name=document.createElement('div');name.className='name';name.textContent=r.name||r.username||'Nieznany profil';
-  const sub=document.createElement('div');sub.className='sub';sub.textContent=[r.username,r.id?'ID: '+r.id:''].filter(Boolean).join(' • ');
-  info.append(name,sub);
-  const exp=expiry(r);const badge=document.createElement('span');badge.className='status'+(exp&&exp<new Date()?' expired':'');badge.textContent=r.unit==='permanent'?'Bezterminowo':(exp&&exp<new Date()?'Wygasła':'Aktywna');
-  info.append(badge);card.append(img,info);
-  const details=document.createElement('div');details.className='row';
-  details.textContent='Nadana: '+(r.start||'—')+' · Czas: '+(r.unit==='permanent'?'bezterminowo':(r.duration||'0')+' '+({days:'dni',hours:'godzin',months:'miesięcy'}[r.unit]||''))+' · Wystawił: '+(r.issuer||'—')+' · Powód: '+(r.reason||'—');
-  card.append(details);
-  if(r.url){const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener';a.textContent='Otwórz profil Discord';a.className='sub';a.style.gridColumn='1/-1';card.append(a)}
-  const del=document.createElement('button');del.className='btn danger';del.textContent='Usuń wpis';del.onclick=()=>{records=records.filter(x=>x.key!==r.key);save();render()};card.append(del);root.append(card)
- })
-}
-$('addBtn').onclick=()=>{
- const name=text($('displayName').value),id=text($('discordId').value);
- if(!name&&!id){$('formMessage').textContent='Wpisz nick lub Discord ID.';return}
- const idMatch=id.match(/\d{17,20}/);const profile=text($('profileUrl').value);
- records.unshift({key:Date.now()+'-'+Math.random(),name,username:text($('username').value),id:idMatch?idMatch[0]:id,url:profile?(/^https?:\/\//i.test(profile)?profile:'https://'+profile):(idMatch?'https://discord.com/users/'+idMatch[0]:''),avatar:text($('avatarUrl').value),start:$('startDate').value||new Date().toISOString().slice(0,10),duration:text($('duration').value),unit:$('durationUnit').value,issuer:text($('issuer').value),reason:text($('reason').value)});
- save();render();$('formMessage').textContent='Zapisano.';['displayName','username','discordId','profileUrl','duration','issuer','reason','avatarUrl'].forEach(id=>$(id).value='')
-};
-$('search').addEventListener('input',render);
-$('reason').addEventListener('paste',()=>setTimeout(()=>parseDiscord($('reason').value),0));
-$('displayName').addEventListener('paste',()=>setTimeout(()=>parseDiscord($('displayName').value),0));
-$('startDate').value=new Date().toISOString().slice(0,10);render();
+const KEY='osloBlacklistOG', $=id=>document.getElementById(id);let records=[];
+try{const old=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(old))records=old.map((r,i)=>({key:r.key||r.id||('old-'+i+'-'+Math.random()),name:r.name||r.displayName||r.profileName||r.username||'Nieznany profil',issuer:r.issuer||'',start:r.start||r.effectiveFrom||r.blacklistFrom||'',duration:r.duration||r.length||'',unit:r.unit||r.durationUnit||r.durationType||'days'}))}catch{}
+const clean=s=>String(s||'').trim();
+function store(){localStorage.setItem(KEY,JSON.stringify(records))}
+function endDate(r){if(r.unit==='permanent')return null;const d=new Date((r.start||'')+'T00:00:00');if(Number.isNaN(d.getTime()))return null;const n=Number(r.duration||0);if(r.unit==='hours')d.setHours(d.getHours()+n);else if(r.unit==='months')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n);return d}
+function durationText(r){return r.unit==='permanent'?'bezterminowo':(r.duration||'0')+' '+({days:'dni',hours:'godzin',months:'miesięcy'}[r.unit]||'dni')}
+function render(){const q=clean($('search').value).toLocaleLowerCase('pl'),root=$('list');root.replaceChildren();const found=records.filter(r=>(r.name+' '+r.issuer).toLocaleLowerCase('pl').includes(q));$('count').textContent='Wpisy na liście: '+found.length;if(!found.length){root.innerHTML='<div class="empty">Brak zapisanych wpisów.</div>';return}found.forEach(r=>{const card=document.createElement('article');card.className='person';const h=document.createElement('h3');h.textContent=r.name;const info=document.createElement('div');info.className='details';info.textContent='Blacklistę od: '+(r.start||'—')+' · Na ile czasu: '+durationText(r)+' · Wystawiona przez: '+(r.issuer||'—');const exp=endDate(r);const badge=document.createElement('span');badge.className='badge'+(exp&&exp<new Date()?' expired':'');badge.textContent=r.unit==='permanent'?'Bezterminowa':(exp&&exp<new Date()?'Wygasła':'Aktywna');const del=document.createElement('button');del.className='btn danger';del.textContent='Usuń wpis';del.onclick=()=>{records=records.filter(x=>x.key!==r.key);store();render()};card.append(h,info,badge,del);root.append(card)})}
+$('save').onclick=()=>{const name=clean($('profileName').value);if(!name){$('message').textContent='Wpisz nazwę profilu.';$('profileName').focus();return}records.unshift({key:Date.now()+'-'+Math.random(),name,issuer:clean($('issuer').value),start:$('startDate').value||new Date().toISOString().slice(0,10),duration:clean($('duration').value),unit:$('unit').value});store();render();$('message').textContent='Wpis został zapisany.';$('profileName').value='';$('issuer').value='';$('duration').value='';$('startDate').value=new Date().toISOString().slice(0,10)};
+$('clear').onclick=()=>{['profileName','issuer','duration'].forEach(id=>$(id).value='');$('startDate').value=new Date().toISOString().slice(0,10);$('unit').value='days';$('message').textContent=''};
+$('search').addEventListener('input',render);$('startDate').value=new Date().toISOString().slice(0,10);render();
 </script></body></html>
