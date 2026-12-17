@@ -74,8 +74,8 @@ async function readArchive(env) {
   return { items, sha: file.sha || null };
 }
 function isAdminRequest(request, env) {
-  const expected = String(env.ADMIN_DELETE_TOKEN || "");
-  const provided = String(request.headers.get("X-Admin-Token") || "");
+  const expected = String(env.ADMIN_DELETE_TOKEN || "").trim();
+  const provided = String(request.headers.get("X-Admin-Token") || "").trim();
   if (!expected || !provided || expected.length !== provided.length) return false;
   let difference = 0;
   for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
@@ -138,8 +138,8 @@ async function handlePost(request, env) {
   }
 }
 async function handleDelete(request, env, id) {
-  if (!env.ADMIN_DELETE_TOKEN) return json({ error: "Usuwanie administratora nie jest skonfigurowane." }, 503);
-  if (!isAdminRequest(request, env)) return json({ error: "Brak uprawnień administratora." }, 403);
+  if (!String(env.ADMIN_DELETE_TOKEN || "").trim()) return json({ error: "Klucz ADMIN_DELETE_TOKEN nie jest skonfigurowany w Workerze." }, 503);
+  if (!isAdminRequest(request, env)) return json({ error: "Nieprawidłowy klucz administratora. Uprawnienia konta Cloudflare nie są wymagane." }, 403);
   if (!env.GITHUB_TOKEN) return json({ error: "Worker nie ma ustawionego sekretu GITHUB_TOKEN." }, 503);
   if (!/^[a-f0-9]{32}$/i.test(id)) return json({ error: "Nieprawidłowy identyfikator karty." }, 400);
   try {
