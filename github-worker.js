@@ -1,0 +1,133 @@
+const API_VERSION = "2022-11-28";
+const MANIFEST_PATH = "kolo_karty/shared-cards.json";
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_SHARED_CARDS = 1000;
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400"
+  };
+}
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders(), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+function toBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x8000, bytes.length)));
+  }
+  return btoa(binary);
+}
+function fromBase64(value) {
+  const binary = atob(String(value || "").replace(/\s/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function apiUrl(env, path) {
+  const owner = encodeURIComponent(env.GITHUB_OWNER);
+  const repo = encodeURIComponent(env.GITHUB_REPO);
+  const safePath = path.split("/").map(encodeURIComponent).join("/");
+  return `https://api.github.com/repos/${owner}/${repo}/contents/${safePath}`;
+}
+function githubHeaders(env, jsonBody = false) {
+  const headers = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": API_VERSION,
+    "User-Agent": "Oslo-Roleplay-Card-Library"
+  };
+  if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  if (jsonBody) headers["Content-Type"] = "application/json";
+  return headers;
+}
+async function readManifest(env) {
+  const url = apiUrl(env, MANIFEST_PATH) + "?ref=" + encodeURIComponent(env.GITHUB_BRANCH || "main");
+  const response = await fetch(url, { headers: githubHeaders(env) });
+  if (response.status === 404) return { items: [], sha: null };
+  if (!response.ok) throw new Error("Nie udało się odczytać wspólnej galerii z GitHuba.");
+  const file = await response.json();
+  let items = [];
+  try {
+    const parsed = JSON.parse(fromBase64(file.content));
+    if (Array.isArray(parsed.items)) items = parsed.items.filter(item => item && typeof item.name === "string" && typeof item.imageUrl === "string");
+  } catch {}
+  return { items, sha: file.sha || null };
+}
+async function putFile(env, path, contentBase64, message, sha = null) {
+  const body = {
+    message,
+    content: contentBase64,
+    branch: env.GITHUB_BRANCH || "main"
+  };
+  if (sha) body.sha = sha;
+  return fetch(apiUrl(env, path), {
+    method: "PUT",
+    headers: githubHeaders(env, true),
+    body: JSON.stringify(body)
+  });
+}
+function parseImage(dataUrl) {
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || "");
+  if (!match) return null;
+  const base64 = match[2];
+  const bytes = Math.floor(base64.length * 3 / 4) - (base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0);
+  if (!bytes || bytes > MAX_IMAGE_BYTES) return null;
+  return { extension: match[1] === "jpeg" ? "jpg" : match[1], base64, bytes };
+}
+async function handlePost(request, env) {
+  if (!env.GITHUB_TOKEN) return json({ error: "Worker nie ma ustawionego sekretu GITHUB_TOKEN." }, 503);
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > MAX_IMAGE_BYTES * 1.5 + 4096) return json({ error: "Obraz jest za duży (limit 2 MB)." }, 413);
+  let payload;
+  try { payload = await request.json(); } catch { return json({ error: "Nieprawidłowe dane żądania." }, 400); }
+  const name = String(payload?.name || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 80);
+  const image = parseImage(payload?.image);
+  if (!name || !image) return json({ error: "Podaj nazwę karty oraz obraz PNG, JPG lub WebP do 2 MB." }, 400);
+
+  let manifest;
+  try { manifest = await readManifest(env); } catch (error) { return json({ error: error.message }, 502); }
+  if (manifest.items.length >= MAX_SHARED_CARDS) return json({ error: "Wspólna galeria osiągnęła limit 1000 kart." }, 413);
+
+  const id = crypto.randomUUID().replace(/-/g, "");
+  const imagePath = `kolo_karty/shared-cards/${id}.${image.extension}`;
+  const imageUrl = `https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/${env.GITHUB_BRANCH || "main"}/${imagePath}`;
+  try {
+    const uploaded = await putFile(env, imagePath, image.base64, `Dodaj wspólną kartę: ${name.slice(0, 50)}`);
+    if (!uploaded.ok) return json({ error: `Nie udało się wysłać obrazu do GitHuba (${uploaded.status}).` }, 502);
+
+    const item = { id, name, imageUrl, createdAt: new Date().toISOString() };
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const current = attempt === 0 ? manifest : await readManifest(env);
+      const updatedItems = [...current.items, item];
+      const manifestPayload = JSON.stringify({ items: updatedItems }, null, 2) + "\n";
+      const result = await putFile(env, MANIFEST_PATH, toBase64(new TextEncoder().encode(manifestPayload)), "Zaktualizuj wspólną galerię kart", current.sha);
+      if (result.ok) return json({ item, count: updatedItems.length }, 201);
+      if (result.status !== 409 && result.status !== 422) return json({ error: `Nie udało się zapisać listy kart (${result.status}).` }, 502);
+    }
+    return json({ error: "Galeria była równocześnie zmieniana. Spróbuj ponownie." }, 409);
+  } catch (error) {
+    return json({ error: error.message || "Błąd zapisu do GitHuba." }, 502);
+  }
+}
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
+    const url = new URL(request.url);
+    if (url.pathname === "/api/cards" && request.method === "GET") {
+      try {
+        const manifest = await readManifest(env);
+        return json({ items: manifest.items });
+      } catch (error) {
+        return json({ error: error.message || "Nie udało się odczytać galerii." }, 502);
+      }
+    }
+    if (url.pathname === "/api/cards" && request.method === "POST") return handlePost(request, env);
+    return json({ error: "Nie znaleziono endpointu." }, 404);
+  }
+};
