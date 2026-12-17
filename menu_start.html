@@ -30,6 +30,7 @@ body{display:grid;place-items:center}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.09)}
 .btn.secondary{background:rgba(9,24,38,.85);color:#eaf8ff}
 .buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:25px}
+.update-status{text-align:center;min-height:18px;margin:12px 0 0;color:#b8d5e3;font-size:12px}
 .loading{display:none;min-height:320px;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .loading.show{display:flex;animation:fade .5s ease}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -53,8 +54,10 @@ body{display:grid;place-items:center}
     <p class="subtitle">LAUNCHER • KOŁO LOSUJĄCE</p>
     <div class="buttons">
       <button class="btn" id="startButton" type="button">▶ &nbsp; START</button>
+      <button class="btn secondary" id="updateButton" type="button">⟳ &nbsp; SPRAWDŹ AKTUALIZACJE</button>
       <button class="btn secondary" id="settingsButton" type="button">⚙ &nbsp; USTAWIENIA</button>
     </div>
+    <p class="update-status" id="updateStatus" role="status" aria-live="polite"></p>
     <p class="hint">Ustawienia zmienisz w dowolnym momencie. Launcher zapamięta je na tym komputerze.</p>
   </section>
 
@@ -96,9 +99,12 @@ function applySnow(){document.getElementById('snow').classList.toggle('off',!sno
 try{const saved=JSON.parse(localStorage.getItem('osloLauncher')||'{}');if(saved.mode)mode.value=saved.mode;snowToggle.checked=typeof saved.snow==='boolean'?saved.snow:true}catch{snowToggle.checked=true}
 applySnow();
 document.getElementById('settingsButton').onclick=()=>{launcher.classList.add('hidden');settingsPanel.classList.remove('hidden')};
-document.getElementById('backButton').onclick=()=>{save();applySnow();settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
-document.getElementById('saveSettings').onclick=()=>{save();applySnow();settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
+document.getElementById('backButton').onclick=()=>{save();applySnow();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value);settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
+document.getElementById('saveSettings').onclick=()=>{save();applySnow();if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('settings|'+mode.value);settingsPanel.classList.add('hidden');launcher.classList.remove('hidden')};
+document.getElementById('updateButton').onclick=()=>{document.getElementById('updateStatus').textContent='Sprawdzam aktualizacje...';if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('update');else document.getElementById('updateStatus').textContent='Aktualizacje dostępne w aplikacji.'};
 document.getElementById('startButton').onclick=()=>{save();if(new URLSearchParams(location.search).get('return')==='1'){location.href='kolo_losujace_discord.html';return}launcher.classList.add('hidden');document.getElementById('loading').classList.add('show');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('start|'+mode.value);else location.href='kolo_losujace_discord.html'};
+window.showUpdateMessage=message=>{const el=document.getElementById('updateStatus');if(el)el.textContent=message};
+if(new URLSearchParams(location.search).get('updated')==='1')window.showUpdateMessage('Aktualizacja pobrana i zastosowana.');
 window.setProgress=(pct,msg)=>{document.getElementById('fill').style.width=Math.max(0,Math.min(100,pct))+'%';document.getElementById('status').textContent=msg};
 window.finishLoading=msg=>{window.setProgress(100,msg);document.getElementById('spinner').classList.add('off');setTimeout(()=>{document.getElementById('card').classList.add('leave')},450)};
 </script>
