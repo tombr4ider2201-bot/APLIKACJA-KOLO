@@ -31,6 +31,7 @@ body{display:grid;place-items:center}
 .btn.secondary{background:rgba(9,24,38,.85);color:#eaf8ff}
 .buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:25px}
 .menu-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.menu-buttons .btn{width:100%;padding:0 12px}
+.menu-buttons #logoutButton{grid-column:1/-1;width:min(100%,360px);justify-self:center}
 .btn.danger{border-color:rgba(255,154,158,.75);background:linear-gradient(180deg,#ffb1b1,#df545c);color:#2c090d;box-shadow:0 7px 22px rgba(226,54,67,.2)}
 .update-status{text-align:center;min-height:18px;margin:12px 0 0;color:#b8d5e3;font-size:12px}
 .version-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:10px 13px;border:1px solid rgba(187,239,255,.28);border-radius:11px;background:rgba(56,102,122,.25);font-size:12px;color:#d8edf6}
@@ -97,6 +98,7 @@ body{display:grid;place-items:center}
       <button class="btn secondary" id="settingsButton" type="button">⚙ &nbsp; USTAWIENIA</button>
       <button class="btn secondary" id="updateButton" type="button">⟳ &nbsp; SPRAWDŹ AKTUALIZACJE</button>
       <button class="btn danger" id="exitButton" type="button">✕ &nbsp; ZAMKNIJ APLIKACJĘ</button>
+      <button class="btn secondary" id="logoutButton" type="button">← &nbsp; WRÓĆ DO LOGOWANIA</button>
     </div>
     <p class="update-status" id="updateStatus" role="status" aria-live="polite"></p>
     <p class="hint">Ustawienia zmienisz w dowolnym momencie. Launcher zapamięta je na tym komputerze.</p>
@@ -162,6 +164,7 @@ document.getElementById('updateButton').onclick=requestUpdate;
 document.getElementById('loginUpdateButton').onclick=requestUpdate;
 function exitApplication(){try{if(window.chrome&&window.chrome.webview){window.chrome.webview.postMessage('exit');setTimeout(()=>{try{window.close()}catch{}},100)}else window.close()}catch{}}
 document.getElementById('exitButton').onclick=()=>{save();exitApplication()};
+document.getElementById('logoutButton').onclick=()=>{try{localStorage.removeItem('osloPasswordRemembered')}catch{}rememberPassword.checked=false;document.getElementById('loginPassword').value='';setLoginMessage('Wpisz hasło, aby przejść do menu launchera.');launcher.classList.add('hidden');loginScreen.classList.remove('hidden');document.getElementById('loginPassword').focus()};
 document.getElementById('startButton').onclick=()=>{if(updateRequired){document.getElementById('updateStatus').textContent='Najpierw pobierz dostępną aktualizację.';return}save();if(new URLSearchParams(location.search).get('return')==='1'){location.href='kolo_losujace_discord.html';return}launcher.classList.add('hidden');document.getElementById('loading').classList.add('show');if(window.chrome&&window.chrome.webview)window.chrome.webview.postMessage('start|'+mode.value);else location.href='kolo_losujace_discord.html'};
 window.showUpdateMessage=message=>{const el=document.getElementById('updateStatus');if(el)el.textContent=message;setLoginMessage(message);const ok=message.indexOf('aktualną')>=0||message.indexOf('pobrana i zastosowana')>=0;if(ok){updateRequired=false;setStartLocked(false);setVersionNotice(message,'current')}else setVersionNotice(message);setUpdateButtonLabels('⟳  SPRAWDŹ AKTUALIZACJE')};
 if(new URLSearchParams(location.search).get('updated')==='1')window.showUpdateMessage('Aktualizacja pobrana i zastosowana.');checkAvailableVersion();
