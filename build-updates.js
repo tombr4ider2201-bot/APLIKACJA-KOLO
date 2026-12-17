@@ -69,12 +69,15 @@ if (!fs.existsSync(wheel) || !fs.existsSync(cardsDir)) {
 }
 const menu = path.join(root, "menu_start.html");
 const orgPage = path.join(root, "org_oski.html");
+const rulesPage = path.join(root, "regulamin_crime.html");
 if (!fs.existsSync(menu)) throw new Error("Missing launcher source: menu_start.html");
 if (!fs.existsSync(orgPage)) throw new Error("Missing org page source: org_oski.html");
+if (!fs.existsSync(rulesPage)) throw new Error("Missing crime rules source: regulamin_crime.html");
 const entries = [
   { name: "menu_start.html", data: fs.readFileSync(menu) },
   { name: "kolo_losujace_discord.html", data: fs.readFileSync(wheel) },
-  { name: "org_oski.html", data: fs.readFileSync(orgPage) }
+  { name: "org_oski.html", data: fs.readFileSync(orgPage) },
+  { name: "regulamin_crime.html", data: fs.readFileSync(rulesPage) }
 ];
 for (const name of fs.readdirSync(cardsDir).sort()) {
   const file = path.join(cardsDir, name);
