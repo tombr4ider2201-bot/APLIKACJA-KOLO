@@ -1,0 +1,76 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const zlib = require("node:zlib");
+
+const root = __dirname;
+const output = path.join(root, "public");
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
+
+const sourceName = "kolo_losujace_discord.html";
+const sourcePath = path.join(root, sourceName);
+if (!fs.existsSync(sourcePath)) throw new Error("Missing wheel source: " + sourceName);
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (const byte of buf) {
+    c ^= byte;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function dosDateTime(d) {
+  const year = Math.max(1980, d.getFullYear());
+  return {
+    date: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+    time: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2)
+  };
+}
+function makeZip(entries) {
+  const local = [], central = [];
+  let offset = 0;
+  const stamp = dosDateTime(new Date());
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name.replace(/\\/g, "/"), "utf8");
+    const plain = entry.data;
+    const packed = zlib.deflateRawSync(plain, { level: 9 });
+    const crc = crc32(plain);
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4);
+    lh.writeUInt16LE(0x0800, 6); lh.writeUInt16LE(8, 8);
+    lh.writeUInt16LE(stamp.time, 10); lh.writeUInt16LE(stamp.date, 12);
+    lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(packed.length, 18);
+    lh.writeUInt32LE(plain.length, 22); lh.writeUInt16LE(name.length, 26);
+    lh.writeUInt16LE(0, 28);
+    local.push(lh, name, packed);
+
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4);
+    ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8);
+    ch.writeUInt16LE(8, 10); ch.writeUInt16LE(stamp.time, 12);
+    ch.writeUInt16LE(stamp.date, 14); ch.writeUInt32LE(crc, 16);
+    ch.writeUInt32LE(packed.length, 20); ch.writeUInt32LE(plain.length, 24);
+    ch.writeUInt16LE(name.length, 28); ch.writeUInt16LE(0, 30);
+    ch.writeUInt16LE(0, 32); ch.writeUInt16LE(0, 34);
+    ch.writeUInt16LE(0, 36); ch.writeUInt32LE(0, 38);
+    ch.writeUInt32LE(offset, 42);
+    central.push(ch, name);
+    offset += lh.length + name.length + packed.length;
+  }
+  const centralData = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(0, 4);
+  end.writeUInt16LE(0, 6); end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(centralData.length, 12);
+  end.writeUInt32LE(offset, 16); end.writeUInt16LE(0, 20);
+  return Buffer.concat([...local, centralData, end]);
+}
+
+const zip = makeZip([{ name: sourceName, data: fs.readFileSync(sourcePath) }]);
+fs.writeFileSync(path.join(output, "content.zip"), zip);
+const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
+fs.writeFileSync(path.join(output, "version.json"), JSON.stringify({
+  version: version.version,
+  package: "content.zip"
+}, null, 2) + "\n");
+console.log("Prepared update feed " + version.version);
