@@ -76,14 +76,20 @@ if (!fs.existsSync(rulesPage)) throw new Error("Missing crime rules source: regu
 const version = JSON.parse(fs.readFileSync(path.join(root, "update-version.json"), "utf8"));
 if (process.env.UPDATE_VERSION) version.version = process.env.UPDATE_VERSION;
 const contentVersion = String(version.version);
-if (!/^\\d+\\.\\d+\\.\\d+$/.test(contentVersion)) throw new Error("Invalid update version");
+const versionParts = contentVersion.split(".");
+if (versionParts.length !== 3 || versionParts.some(part => !part || [...part].some(char => char < "0" || char > "9"))) {
+  throw new Error("Invalid update version");
+}
 let menuSource = fs.readFileSync(menu, "utf8");
 const installedVersionPattern = /const installedVersion='[^']*';/;
 if (!installedVersionPattern.test(menuSource)) throw new Error("Missing installed version marker in menu_start.html");
 menuSource = menuSource.replace(installedVersionPattern, "const installedVersion='" + contentVersion + "';");
-const contentVersionPattern = /<b id="contentVersion">[^<]*<\\/b>/;
-if (!contentVersionPattern.test(menuSource)) throw new Error("Missing content version label in menu_start.html");
-menuSource = menuSource.replace(contentVersionPattern, '<b id="contentVersion">' + contentVersion + '</b>');
+const contentVersionLabel = '<b id="contentVersion">';
+const contentVersionStart = menuSource.indexOf(contentVersionLabel);
+if (contentVersionStart < 0) throw new Error("Missing content version label in menu_start.html");
+const contentVersionEnd = menuSource.indexOf("</b>", contentVersionStart);
+if (contentVersionEnd < 0) throw new Error("Invalid content version label in menu_start.html");
+menuSource = menuSource.slice(0, contentVersionStart) + contentVersionLabel + contentVersion + menuSource.slice(contentVersionEnd);
 
 const entries = [
   { name: "menu_start.html", data: Buffer.from(menuSource, "utf8") },
