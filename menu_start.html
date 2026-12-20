@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oslo Roleplay Launcher</title>
+<meta name="description" content="Oslo Case — launcher lokalnej aplikacji i demonstracji skrzynek z wirtualnymi punktami CR.">
+<link rel="icon" href="kolo_karty/app-icon.svg" type="image/svg+xml">
+<title>Oslo Case · Launcher</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;color:#f5f8fc;background:#07101a}
@@ -53,6 +55,10 @@ body{display:grid;place-items:center}
 .login-actions .btn{width:100%;padding:0 12px}
 .login-status{min-height:20px;margin:14px 0 0;text-align:center;color:#b8d5e3;font-size:13px}
 .login-status.error{color:#ffb1b1}
+.auth-note{margin:8px 0 0;padding:10px 12px;border:1px solid rgba(147,196,215,.18);border-radius:10px;background:rgba(5,14,23,.55);color:#9fb5c3;font-size:10px;line-height:1.45;text-align:center}
+.launch-faq{margin:10px auto 0;max-width:560px;color:#c7dce6;font-size:11px}
+.launch-faq summary{cursor:pointer;color:#d9eff8;font-weight:750;text-align:center}
+.launch-faq p{margin:8px 0 0;padding:10px 12px;border-radius:9px;background:rgba(5,14,23,.58);color:#aabfca;line-height:1.5}
 .loading{display:none;min-height:320px;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .loading.show{display:flex;animation:fade .5s ease}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -88,7 +94,9 @@ body{display:grid;place-items:center}
       </div>
     </form>
     <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
-    <p class="hint">Aktualizację możesz pobrać jeszcze przed zalogowaniem.</p>
+    <p class="hint">Aktualizację możesz pobrać przed wejściem do programu.</p>
+    <p class="auth-note">Hasło jest lokalnym blokiem dostępu do launchera, a nie kontem użytkownika. Nie chroni danych przed osobą mającą dostęp do plików lub komputera.</p>
+    <details class="launch-faq"><summary>O aplikacji i punktach CR</summary><p>CS2 Case jest demonstracją. CR, ceny i przedmioty są wirtualne, zapisywane lokalnie i nie mają wartości pieniężnej. Aplikacja nie łączy się z kontem Steam ani nie jest oficjalnie powiązana z Valve.</p></details>
   </section>
 
   <section id="launcher" class="hidden">

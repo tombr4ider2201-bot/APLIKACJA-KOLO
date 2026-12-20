@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Oslo Case — grafika udostępniania</title>
+  <desc id="desc">Autorska grafika Oslo Case z informacją, że aplikacja jest demonstracją.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c1421"/><stop offset=".62" stop-color="#171525"/><stop offset="1" stop-color="#311b24"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd377"/><stop offset="1" stop-color="#e76543"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#d65fe3" stop-opacity=".23"/><stop offset="1" stop-color="#d65fe3" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <ellipse cx="900" cy="340" rx="480" ry="360" fill="url(#glow)"/>
+  <g transform="translate(92 150)">
+    <rect width="220" height="220" rx="58" fill="#11151d" stroke="#d65fe3" stroke-opacity=".72" stroke-width="4"/>
+    <circle cx="110" cy="110" r="78" fill="#191b25" stroke="url(#accent)" stroke-width="8"/>
+    <path d="M110 35v150M35 110h150M57 57l106 106m0-106L57 163" stroke="url(#accent)" stroke-opacity=".45" stroke-width="4"/>
+    <text x="110" y="132" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="900" fill="#f7f8fb">OS</text>
+  </g>
+  <text x="370" y="292" font-family="Segoe UI,Arial,sans-serif" font-size="100" font-weight="900" letter-spacing="-4" fill="#f4f4f6">OSLO</text>
+  <text x="654" y="292" font-family="Segoe UI,Arial,sans-serif" font-size="100" font-weight="900" letter-spacing="-4" fill="url(#accent)">CASE</text>
+  <text x="374" y="354" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="4" fill="#c6d1df">DEMO SKRZYNEK · WIRTUALNE CR</text>
+  <path d="M374 394h690" stroke="#b8d7e8" stroke-opacity=".28" stroke-width="2"/>
+  <text x="374" y="446" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#aebdcb">Autorska demonstracja, bez płatności i wypłat.</text>
+  <text x="374" y="484" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#8594a5">Nieoficjalny projekt · niepowiązany z Valve</text>
+</svg>

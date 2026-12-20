@@ -10,3 +10,30 @@ Aktualizacje aplikacji są publikowane jako wydania GitHub Releases. GitHub Acti
 - Launcher pobiera najnowszą paczkę bezpośrednio z GitHub Releases.
 
 Jednorazowo należy uruchomić wersję launchera skonfigurowaną do pobierania aktualizacji z GitHuba. Późniejsze zmiany zawartości koła, menu i zakładek będą trafiały do tego samego launchera przez automatyczną aktualizację. Zmiany samego programu Windows wymagają aktualizacji jego pliku wykonywalnego.
+
+## Oslo Case — stan projektu
+
+`kolo_karty/cs_case.html` jest demonstracją działającą lokalnie w WebView. Profil, CR, ekwipunek, misje, Battle Pass, powiadomienia i zgłoszenia zapisują się w `localStorage` na danym komputerze. Nie ma backendu kont, wspólnego portfela, prawdziwego losowania po stronie serwera ani transferu przedmiotów. CR nie są pieniędzmi i nie można ich wypłacić.
+
+Ekran hasła w launcherze jest lokalną bramką UI, a nie bezpiecznym systemem kont. Nie należy przechowywać w nim prywatnych danych ani używać go jako zabezpieczenia administracyjnego.
+
+## Uruchomienie i testy
+
+- Uruchom `menu_start.html` przez launcher Windows albo otwórz go w przeglądarce do lokalnego podglądu.
+- Testy statyczne i wybrane testy Workera uruchom poleceniem `node --test tests/*.test.mjs` (Node.js 22 w GitHub Actions).
+- Workflow wydań uruchamia testy przed zbudowaniem paczki aplikacji. Lokalny test nie potwierdza aktywnego wdrożenia na Cloudflare.
+
+## Usługi i sekretne konfiguracje
+
+- `github-worker.js` obsługuje wspólną galerię kart przez GitHub Contents API.
+- Worker wymaga sekretów `GITHUB_TOKEN` i `ADMIN_DELETE_TOKEN` oraz limitów `CARD_READ_LIMITER`, `CARD_WRITE_LIMITER`, `CARD_DELETE_LIMITER` z `wrangler.toml`.
+- Workflow publikacji aplikacji nie wdraża Workera. Worker trzeba wdrożyć oddzielnie. Klucze trzymaj jako sekrety Cloudflare, nie w kodzie HTML ani w repozytorium.
+- Brak Supabase, RLS, bazy danych, migracji kont, serwerowego supportu, prawdziwej analityki i automatycznych backupów bazy. Nie traktuj dokumentacji jako potwierdzenia ich konfiguracji.
+
+## Tożsamość i przejrzystość
+
+Zasady logo i warianty znajdują się w [kolo_karty/BRAND.md](kolo_karty/BRAND.md). Widoki CS2 oznaczają demonstracyjne CR, wartości i zapisy lokalne. Projekt nie jest oficjalnie powiązany z Valve ani Counter-Strike 2.
+
+## Ograniczenia publicznego wydania
+
+Nie oznaczaj aplikacji jako gotowej do publicznego uruchomienia z kontami, rankingiem globalnym lub ekonomią współdzieloną. Przed takim wydaniem wymagane są przynajmniej backend kont i transakcji, polityka prywatności/regulamin zweryfikowane dla dystrybucji, backup i odtwarzanie, testy E2E/dostępności/wydajności oraz potwierdzone wdrożenia usług zewnętrznych. Aktualny audyt: [PART8-PRODUCTION-AUDIT.md](kolo_karty/PART8-PRODUCTION-AUDIT.md) i [PART9-LIVE-ECOSYSTEM-AUDIT.md](kolo_karty/PART9-LIVE-ECOSYSTEM-AUDIT.md).

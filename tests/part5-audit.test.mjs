@@ -144,3 +144,26 @@ test('demo events do not inflate participant counts with invented global users',
   assert.doesNotMatch(source, /demo\.joined\.length\+128/);
   assert.match(source, /Giveaways demo/);
 });
+
+test('first-run tutorial can be skipped and completion remains local', () => {
+  assert.match(source, /id="skipOnboarding"/);
+  assert.match(source, /\$\('skipOnboarding'\)\.onclick=\(\)=>\{demo\.onboardingDone=true;persist\(\);setView\('home'\)\}/);
+  assert.match(source, /onboardingDone:false/);
+});
+
+test('responsible-use daily spend limit is saved locally and gates demo spending', () => {
+  assert.match(source, /name="dailySpendLimit" type="number"/);
+  assert.match(source, /dailySpendLimit:Math\.max\(0,Math\.min\(1000000,Number\(data\.get\('dailySpendLimit'\)\)\|\|0\)\)/);
+  assert.match(source, /spent\+Math\.abs\(amount\)>limit/);
+  assert.match(source, /można go zmienić lub obejść przez wyczyszczenie danych/);
+});
+
+test('brand assets and public metadata identify Oslo Case as an unofficial demo', () => {
+  for (const asset of ['brand-oslo-case-dark.svg', 'brand-oslo-case-light.svg', 'brand-oslo-case-mono.svg', 'brand-oslo-case-share.svg', 'BRAND.md']) {
+    assert.ok(fs.existsSync(path.join(root, 'kolo_karty', asset)), 'missing brand asset ' + asset);
+  }
+  assert.match(source, /Valve; dane są tylko do podglądu/);
+  const launcher = fs.readFileSync(path.join(root, 'menu_start.html'), 'utf8');
+  assert.match(launcher, /Hasło jest lokalnym blokiem dostępu do launchera/);
+  assert.match(launcher, /wirtualne, zapisywane lokalnie i nie mają wartości pieniężnej/);
+});
