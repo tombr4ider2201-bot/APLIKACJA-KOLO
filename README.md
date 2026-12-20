@@ -1,4 +1,4 @@
-# Oslo Roleplay — aktualizacje przez GitHub
+# Skrzyneczkowo — aktualizacje przez GitHub
 
 Aktualizacje aplikacji są publikowane jako wydania GitHub Releases. GitHub Actions automatycznie tworzy paczkę po zmianie koła, menu, regulaminu, strony organizacji albo obrazków kart.
 
@@ -11,7 +11,7 @@ Aktualizacje aplikacji są publikowane jako wydania GitHub Releases. GitHub Acti
 
 Jednorazowo należy uruchomić wersję launchera skonfigurowaną do pobierania aktualizacji z GitHuba. Późniejsze zmiany zawartości koła, menu i zakładek będą trafiały do tego samego launchera przez automatyczną aktualizację. Zmiany samego programu Windows wymagają aktualizacji jego pliku wykonywalnego.
 
-## Oslo Case — stan projektu
+## Skrzyneczkowo — stan projektu
 
 `kolo_karty/cs_case.html` jest demonstracją działającą lokalnie w WebView. Profil, CR, ekwipunek, misje, Battle Pass, powiadomienia i zgłoszenia zapisują się w `localStorage` na danym komputerze. Nie ma backendu kont, wspólnego portfela, prawdziwego losowania po stronie serwera ani transferu przedmiotów. CR nie są pieniędzmi i nie można ich wypłacić.
 
@@ -41,3 +41,6 @@ Nie oznaczaj aplikacji jako gotowej do publicznego uruchomienia z kontami, ranki
 Opcjonalne sugestie skrzynek i powiadomienia z `localStorage` korzystają tylko z historii jednego urządzenia. Nie są rankingiem ani społecznością online.
 
 Status funkcji AI i ograniczeń części 12 opisuje [PART12-AI-CAPABILITY-AUDIT.md](kolo_karty/PART12-AI-CAPABILITY-AUDIT.md). Aplikacja nie ma skonfigurowanego modelu AI ani backendu AI.
+
+
+Branding Skrzyneczkowo i ograniczenia przebudowy interfejsu opisuje [PART13-BRAND-AND-UX-AUDIT.md](kolo_karty/PART13-BRAND-AND-UX-AUDIT.md). Katalog assetów znajduje się w [assets.json](kolo_karty/assets.json).

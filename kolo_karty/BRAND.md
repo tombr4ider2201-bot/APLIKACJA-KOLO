@@ -1,29 +1,35 @@
-# Oslo Case — system marki
+# Skrzyneczkowo — system marki
 
 ## Kierunek
 
-Oslo Case jest autorską, demonstracyjną częścią aplikacji Oslo Roleplay. Charakter marki: ciemny interfejs, ciepły bursztynowy akcent, oszczędny fiolet oraz geometryczny sygnet `OS` z motywem tarczy/koła.
+Skrzyneczkowo to autorska demonstracja skrzynek i wirtualnego ekwipunku. Tożsamość łączy ciemne granatowe powierzchnie, morski turkus, ciepłe złoto i sygnet otwartej skrzynki z iskrą. Interfejs pozostaje czytelny, spokojny i nastawiony na obsługę klawiaturą.
 
-## Pliki logo
+## Logo i assety
 
-- `brand-oslo-case-dark.svg` — podstawowy wariant na ciemnym tle.
-- `brand-oslo-case-light.svg` — wariant na jasnym tle.
-- `brand-oslo-case-mono.svg` — wariant jednobarwny, np. do dokumentów i nadruku.
-- `app-icon.svg` — ikona PWA i favicon aplikacji.
-- `brand-oslo-case-share.svg` — wektorowy podgląd grafiki do udostępniania.
+- `brand-skrzyneczkowo-dark.svg` — podstawowy wariant na ciemnym tle.
+- `brand-skrzyneczkowo-light.svg` — wariant na jasnym tle.
+- `brand-skrzyneczkowo-mono.svg` — wersja jednobarwna.
+- `brand-skrzyneczkowo-share.svg` — grafika Open Graph / do udostępniania.
+- `app-icon.svg` — favicon i ikona PWA.
+- `../Skrzyneczkowo.ico` — ikona aplikacji Windows.
 
-## Kolory
+Katalog assetów z identyfikatorami, źródłem i statusem licencji znajduje się w `assets.json`. Dotychczasowy instalator i lokalne klucze zapisu zachowują zgodność z już zainstalowanymi kopiami.
 
-- Baza ciemna: `#090B10`, `#11151D`.
-- Tekst jasny: `#F4F4F6`.
-- Bursztyn: `#FFC96D`.
-- Pomarańcz: `#E56C39`.
-- Fioletowy detal: `#D65FE3`.
+## Design tokens
 
-## Użycie i ograniczenia
+| Token | Wartość | Zastosowanie |
+|---|---|---|
+| `--brand-bg` | `#07131c` | tło bazowe |
+| `--brand-surface` | `#102331` | powierzchnie i panele |
+| `--brand-raised` | `#173242` | karty i aktywne obszary |
+| `--brand-teal` | `#7de3d2` | akcje i focus |
+| `--brand-gold` | `#e8bd6b` | akcent i rzadkość |
+| `--brand-text` | `#f5f8fa` | tekst główny |
+| `--brand-muted` | `#9bb2bb` | tekst pomocniczy |
+| `--brand-line` | `#31576a` | obramowania |
 
-- Zachowuj proporcje SVG; nie rozciągaj sygnetu niezależnie od logotypu.
-- Używaj bursztynu do CTA i akcentów, a nie do długich bloków tekstu.
-- Grafiki i ceny w aplikacji są demonstracyjne. Nie używaj znaku Valve jako własnego logo.
-- Oslo Case nie jest oficjalnie powiązane z Valve ani Counter-Strike 2. Zewnętrzny katalog broni jest wyłącznie podglądem danych; przed publicznym użyciem sprawdź prawa do znaków i grafik.
-- Plik SVG do udostępniania może wymagać eksportu do PNG przez serwis społecznościowy. Nie jest to dowód skonfigurowanej domeny ani publicznej strony.
+Typografia: systemowy Segoe UI/Arial z wyraźną hierarchią; promienie 8–20 px; krótkie cienie i oszczędne przejścia. Ruch respektuje `prefers-reduced-motion` i tryb wydajności.
+
+## Assety i prawa
+
+Logo jest autorskie i nie kopiuje znaków innych platform. Dane CS2 oraz część grafik katalogowych pochodzą z zewnętrznego katalogu; przed publicznym użyciem należy sprawdzić licencje i warunki źródła. Ceny i dropy w aplikacji są demonstracyjne. Skrzyneczkowo nie jest oficjalnie powiązane z Valve ani Counter-Strike 2.

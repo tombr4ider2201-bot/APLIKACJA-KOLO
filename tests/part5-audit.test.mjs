@@ -158,8 +158,8 @@ test('responsible-use daily spend limit is saved locally and gates demo spending
   assert.match(source, /można go zmienić lub obejść przez wyczyszczenie danych/);
 });
 
-test('brand assets and public metadata identify Oslo Case as an unofficial demo', () => {
-  for (const asset of ['brand-oslo-case-dark.svg', 'brand-oslo-case-light.svg', 'brand-oslo-case-mono.svg', 'brand-oslo-case-share.svg', 'BRAND.md']) {
+test('brand assets and public metadata identify Skrzyneczkowo as an unofficial demo', () => {
+  for (const asset of ['brand-skrzyneczkowo-dark.svg', 'brand-skrzyneczkowo-light.svg', 'brand-skrzyneczkowo-mono.svg', 'brand-skrzyneczkowo-share.svg', 'BRAND.md']) {
     assert.ok(fs.existsSync(path.join(root, 'kolo_karty', asset)), 'missing brand asset ' + asset);
   }
   assert.match(source, /Valve; dane są tylko do podglądu/);
@@ -196,4 +196,25 @@ test('AI transparency states that no model or AI backend is configured', () => {
   assert.match(source, /Nie wysyła zapytań do modelu/);
   assert.match(source, /data-view="ai"/);
   assert.match(source, /case'ai':renderAITransparency\(\)/);
+});
+
+test('Skrzyneczkowo brand metadata, icon assets, and reduced motion are present', () => {
+  const launcher = fs.readFileSync(path.join(root, 'menu_start.html'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'kolo_karty', 'manifest.webmanifest'), 'utf8'));
+  const assetCatalog = JSON.parse(fs.readFileSync(path.join(root, 'kolo_karty', 'assets.json'), 'utf8'));
+  assert.match(launcher, /<title>Skrzyneczkowo · Launcher<\/title>/);
+  assert.match(launcher, /brand-skrzyneczkowo-dark\.svg/);
+  assert.match(source, /brand-skrzyneczkowo-share\.svg/);
+  assert.match(source, /prefers-reduced-motion:reduce/);
+  assert.equal(manifest.name, 'Skrzyneczkowo Demo');
+  assert.equal(manifest.short_name, 'Skrzyneczkowo');
+  assert.ok(assetCatalog.assets.every(asset => asset.id && asset.type && asset.path && asset.source && asset.license));
+  assert.ok(fs.existsSync(path.join(root, 'Skrzyneczkowo.ico')));
+});
+
+test('public app entry pages use the Skrzyneczkowo brand', () => {
+  for (const file of ['menu_start.html', 'kolo_losujace_discord.html', 'org_oski.html', 'regulamin_crime.html', 'kolo_karty/blacklista_og.html', 'kolo_karty/eventy.html', 'kolo_karty/topki.html', 'kolo_karty/cs_case.html']) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(text, /Skrzyneczkowo/i, file);
+  }
 });

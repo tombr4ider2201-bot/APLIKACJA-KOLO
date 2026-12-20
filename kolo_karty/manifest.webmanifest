@@ -1,7 +1,7 @@
 {
-  "name": "Oslo Case Demo",
-  "short_name": "Oslo Case",
-  "description": "Demonstracyjna platforma skrzynek CS2 Oslo Roleplay",
+  "name": "Skrzyneczkowo Demo",
+  "short_name": "Skrzyneczkowo",
+  "description": "Demonstracyjna platforma skrzynek CS2 Skrzyneczkowo",
   "lang": "pl",
   "start_url": "./cs_case.html",
   "scope": "./",

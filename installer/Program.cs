@@ -22,14 +22,14 @@ internal sealed class SetupWindow : Form
 
     public SetupWindow()
     {
-        Text = "Instalator Oslo Roleplay";
+        Text = "Instalator Skrzyneczkowo";
         Width = 560; Height = 230; MinimumSize = new System.Drawing.Size(560, 230);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false; MinimizeBox = false;
         BackColor = System.Drawing.Color.FromArgb(8, 20, 32);
         ForeColor = System.Drawing.Color.White;
-        var title = new Label { Text = "OSLO ROLEPLAY", Left = 28, Top = 24, Width = 480, Height = 34, Font = new System.Drawing.Font("Segoe UI", 19, System.Drawing.FontStyle.Bold), ForeColor = System.Drawing.Color.FromArgb(220, 246, 255) };
+        var title = new Label { Text = "SKRZYNECZKOWO", Left = 28, Top = 24, Width = 480, Height = 34, Font = new System.Drawing.Font("Segoe UI", 19, System.Drawing.FontStyle.Bold), ForeColor = System.Drawing.Color.FromArgb(220, 246, 255) };
         status.Left = 30; status.Top = 78; status.Width = 480; status.Height = 36; status.Font = new System.Drawing.Font("Segoe UI", 10);
         progress.Left = 30; progress.Top = 130; progress.Width = 480; progress.Height = 20; progress.Style = ProgressBarStyle.Marquee; progress.MarqueeAnimationSpeed = 24;
         Controls.Add(title); Controls.Add(status); Controls.Add(progress);
@@ -85,7 +85,7 @@ internal sealed class SetupWindow : Form
         {
             progress.Style = ProgressBarStyle.Continuous; progress.Value = 0;
             SetStatus("Instalacja nie powiodła się.");
-            MessageBox.Show(this, ex.Message + Environment.NewLine + Environment.NewLine + "Sprawdź połączenie z internetem i uruchom instalator ponownie.", "Instalator Oslo Roleplay", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message + Environment.NewLine + Environment.NewLine + "Sprawdź połączenie z internetem i uruchom instalator ponownie.", "Instalator Skrzyneczkowo", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -232,14 +232,16 @@ internal sealed class SetupWindow : Form
     private void CreateDesktopShortcut(string target)
     {
         string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        string shortcutPath = Path.Combine(desktop, "OsloRoleplay.lnk");
+        string oldShortcutPath = Path.Combine(desktop, "OsloRoleplay.lnk");
+        string shortcutPath = Path.Combine(desktop, "Skrzyneczkowo.lnk");
+        try { if (File.Exists(oldShortcutPath)) File.Delete(oldShortcutPath); } catch { }
         Type shellType = Type.GetTypeFromProgID("WScript.Shell");
         if (shellType == null) throw new Exception("Nie można utworzyć skrótu na pulpicie.");
         dynamic shell = Activator.CreateInstance(shellType);
         dynamic shortcut = shell.CreateShortcut(shortcutPath);
         shortcut.TargetPath = target;
         shortcut.WorkingDirectory = installDir;
-        shortcut.Description = "Oslo Roleplay";
+        shortcut.Description = "Skrzyneczkowo";
         shortcut.IconLocation = target + ",0";
         shortcut.Save();
     }

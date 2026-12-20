@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {"id":"brand.logo.dark.v1","name":"Logo Skrzyneczkowo — ciemne","type":"logo","path":"brand-skrzyneczkowo-dark.svg","relatedTo":"brand","source":"Projekt własny","license":"Własny asset projektu"},
+    {"id":"brand.logo.light.v1","name":"Logo Skrzyneczkowo — jasne","type":"logo","path":"brand-skrzyneczkowo-light.svg","relatedTo":"brand","source":"Projekt własny","license":"Własny asset projektu"},
+    {"id":"brand.logo.mono.v1","name":"Logo Skrzyneczkowo — monochromatyczne","type":"logo","path":"brand-skrzyneczkowo-mono.svg","relatedTo":"brand","source":"Projekt własny","license":"Własny asset projektu"},
+    {"id":"brand.share.v1","name":"Grafika udostępniania Skrzyneczkowo","type":"social-preview","path":"brand-skrzyneczkowo-share.svg","relatedTo":"brand","source":"Projekt własny","license":"Własny asset projektu"},
+    {"id":"brand.icon.web.v1","name":"Ikona aplikacji Skrzyneczkowo","type":"app-icon","path":"app-icon.svg","relatedTo":"brand","source":"Projekt własny","license":"Własny asset projektu"},
+    {"id":"brand.icon.windows.v1","name":"Ikona Windows Skrzyneczkowo","type":"app-icon","path":"../Skrzyneczkowo.ico","relatedTo":"brand","source":"../tools/create-brand-icon.mjs","license":"Własny asset projektu"},
+    {"id":"catalog.cs2.external.v1","name":"Katalog skinów CS2","type":"catalog-data-and-images","path":"URL w metadanych katalogu; cache IndexedDB","relatedTo":"CS2 catalog items","source":"https://github.com/ByMykel/CSGO-API","license":"Do weryfikacji przed dystrybucją publiczną","licenseReviewRequired":true}
+  ]
+}

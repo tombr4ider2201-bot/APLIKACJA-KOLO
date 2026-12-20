@@ -4,7 +4,7 @@ Data przeglądu: 2026-12-17
 
 ## Wykonane
 
-- Dodano warianty logo Oslo Case dla ciemnego i jasnego tła, wersję monochromatyczną oraz grafikę SVG do udostępniania. Zasady kolorów i użycia są w `BRAND.md`.
+- Dodano warianty logo Skrzyneczkowo dla ciemnego i jasnego tła, wersję monochromatyczną oraz grafikę SVG do udostępniania. Zasady kolorów i użycia są w `BRAND.md`.
 - Dodano metadane strony i odnośnik do ikony aplikacji; opis mówi wprost, że to demonstracja niepowiązana z Valve.
 - Ekran launchera zawiera krótkie FAQ o CR i połączeniu ze Steam oraz informację, że jego wspólne hasło jest lokalną bramką UI, a nie systemem kont.
 - Samouczek CS Case można pominąć. Zakończenie samouczka jest zapamiętywane lokalnie w tym profilu.

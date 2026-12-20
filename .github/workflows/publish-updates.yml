@@ -61,7 +61,7 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: Aktualizacja ${{ steps.version.outputs.version }}
-          body: Automatyczna aktualizacja aplikacji Oslo Roleplay.
+          body: Automatyczna aktualizacja aplikacji Skrzyneczkowo.
           make_latest: true
           overwrite_files: true
           files: |

@@ -21,12 +21,12 @@ class Oslo : Form
         baseDir = AppDomain.CurrentDomain.BaseDirectory;
         wheelPath = Path.Combine(baseDir, "kolo_losujace_discord.html");
         webViewData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OsloRoleplayKolo", "WebViewData");
-        Text = "Oslo Roleplay Launcher";
+        Text = "Skrzyneczkowo Launcher";
         Width = 1180;
         Height = 850;
         MinimumSize = new System.Drawing.Size(850, 650);
         StartPosition = FormStartPosition.CenterScreen;
-        try { Icon = new System.Drawing.Icon(Path.Combine(baseDir, "Oslo-Crime.ico")); } catch { }
+        try { Icon = new System.Drawing.Icon(Path.Combine(baseDir, "Skrzyneczkowo.ico")); } catch { }
         view = new WebView2();
         view.Dock = DockStyle.Fill;
         view.DefaultBackgroundColor = System.Drawing.Color.FromArgb(7, 16, 26);
