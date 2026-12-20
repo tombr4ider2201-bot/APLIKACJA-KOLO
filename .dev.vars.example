@@ -1,0 +1,4 @@
+# Local-only example values for `wrangler dev`.
+# Do not use a real token here or commit your actual `.dev.vars` file.
+GITHUB_TOKEN=replace-with-a-fine-grained-token
+ADMIN_DELETE_TOKEN=replace-with-a-long-random-secret
