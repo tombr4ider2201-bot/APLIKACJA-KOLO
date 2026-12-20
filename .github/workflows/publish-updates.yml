@@ -32,6 +32,8 @@ jobs:
     steps:
       - name: Pobierz źródła
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Przygotuj Node.js
         uses: actions/setup-node@v4
         with:
@@ -48,14 +50,42 @@ jobs:
           VERSION="${MAJOR}.${MINOR}.${NEXT_PATCH}"
           echo "UPDATE_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Sprawdź, czy zmienił się launcher Windows
+        id: native
+        shell: pwsh
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          $before = $env:PUSH_BEFORE
+          if ([string]::IsNullOrWhiteSpace($before) -or $before -match '^0+$') {
+            $changed = git diff-tree --no-commit-id --name-only -r $env:GITHUB_SHA
+          } else {
+            $changed = git diff --name-only $before $env:GITHUB_SHA
+          }
+          $buildNative = [bool]($changed | Where-Object { $_ -match '^(launcher/|installer/)|^launcher_app\.cs$' })
+          "build-native=$($buildNative.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - name: Zbuduj paczkę aktualizacji
         run: node build-updates.js
       - name: Zbuduj aplikację WebView2
+        if: steps.native.outputs.build-native == 'true'
         run: dotnet publish launcher/OsloRoleplayLauncher.csproj --configuration Release --output public/app
       - name: Spakuj pliki aplikacji dla instalatora
+        if: steps.native.outputs.build-native == 'true'
         run: Compress-Archive -Path public/app/* -DestinationPath public/Oslo-Roleplay-App.zip -Force
       - name: Zbuduj pojedynczy instalator
+        if: steps.native.outputs.build-native == 'true'
         run: dotnet publish installer/OsloRoleplaySetup.csproj --configuration Release --output public/installer
+      - name: Przygotuj pliki wydania
+        id: assets
+        shell: pwsh
+        run: |
+          $assets = @('public/content.zip', 'public/version.json')
+          if ('${{ steps.native.outputs.build-native }}' -eq 'true') {
+            $assets += @('launcher/Oslo-Roleplay-Kolo.exe', 'public/installer/Oslo-Roleplay-Setup.exe', 'public/Oslo-Roleplay-App.zip')
+          }
+          "files<<EOF" >> $env:GITHUB_OUTPUT
+          $assets -join "`n" >> $env:GITHUB_OUTPUT
+          "EOF" >> $env:GITHUB_OUTPUT
       - name: Opublikuj wydanie
         uses: softprops/action-gh-release@v2
         with:
@@ -64,12 +94,7 @@ jobs:
           body: Automatyczna aktualizacja aplikacji Skrzyneczkowo.
           make_latest: true
           overwrite_files: true
-          files: |
-            public/content.zip
-            public/version.json
-            launcher/Oslo-Roleplay-Kolo.exe
-            public/installer/Oslo-Roleplay-Setup.exe
-            public/Oslo-Roleplay-App.zip
+          files: ${{ steps.assets.outputs.files }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Zaktualizuj stały kanał wersji
