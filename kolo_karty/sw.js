@@ -1,5 +1,5 @@
-const CACHE='oslo-cs-shell-v1';
-const SHELL=['./cs_case.html','./manifest.webmanifest','./app-icon.svg'];
+const CACHE='oslo-cs-shell-v2';
+const SHELL=['./cs_case.html','./drop-system.js','./manifest.webmanifest','./app-icon.svg'];
 const STATIC=new Set(SHELL.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('oslo-cs-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
