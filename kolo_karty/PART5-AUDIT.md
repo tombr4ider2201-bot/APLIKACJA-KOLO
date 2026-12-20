@@ -15,7 +15,7 @@ This repository is a set of standalone HTML pages plus a Windows WebView2 launch
 
 ## Verified
 
-Run `npm test` from the repository root. Eleven tests cover inline script parsing, animation/interaction guards, PWA manifest, and a small set of real Worker request outcomes. `node build-updates.js` builds the existing content update ZIP and includes files under `kolo_karty`.
+Run `npm test` from the repository root. Fifteen tests cover inline script parsing, animation/interaction guards, PWA manifest, and a small set of real Worker request outcomes. `node build-updates.js` builds the existing content update ZIP and includes files under `kolo_karty`.
 
 ## Open production blockers
 

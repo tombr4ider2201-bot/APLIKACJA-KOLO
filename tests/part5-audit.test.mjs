@@ -86,3 +86,27 @@ test('sound settings provide master and effect mute, defaulting to off', () => {
   assert.match(source, /name="effects"/);
   assert.match(source, /if\(!demo\.settings\.sound\|\|demo\.settings\.effects===false\)return/);
 });
+
+test('weapon collection loads real public catalog data and uses exact weapon/skin matches', () => {
+  assert.match(source, /ByMykel\/CSGO-API\/main\/public\/api\/en\/skins\.json/);
+  assert.match(source, /item\.weapon\+'\|'\+item\.finish/);
+  assert.match(source, /attachCatalogImages\(items\)/);
+});
+
+test('catalog images lazy-load and replace failed requests with a visible fallback', () => {
+  assert.match(source, /loading="lazy" decoding="async"/);
+  assert.match(source, /image\.onerror=/);
+  assert.match(source, /weapon-fallback/);
+});
+
+test('catalog cache and page controls are available without pretending to have market data', () => {
+  assert.match(source, /indexedDB\.open\('oslo-cs2-public-catalog'/);
+  assert.match(source, /function renderWeaponCollection\(\)/);
+  assert.match(source, /Wartości w CR, float, pattern i historia .* demonstracyjne/);
+});
+
+test('CR currency and performance mode are wired to app settings', () => {
+  assert.match(source, /toLocaleString\('pl-PL'\)\+' CR'/);
+  assert.match(source, /name="performanceMode"/);
+  assert.match(source, /performanceMode:form\.elements\.performanceMode\.checked/);
+});
