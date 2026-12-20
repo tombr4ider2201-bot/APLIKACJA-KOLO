@@ -138,3 +138,9 @@ test('CR currency and performance mode are wired to app settings', () => {
   assert.match(source, /name="performanceMode"/);
   assert.match(source, /performanceMode:form\.elements\.performanceMode\.checked/);
 });
+
+test('demo events do not inflate participant counts with invented global users', () => {
+  assert.match(source, /Uczestnicy lokalni: '\+\(demo\.joined\.includes\('neon-weekend'\)\?'1':'0'\)\+' · brak danych globalnych/);
+  assert.doesNotMatch(source, /demo\.joined\.length\+128/);
+  assert.match(source, /Giveaways demo/);
+});
