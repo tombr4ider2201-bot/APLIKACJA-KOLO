@@ -167,3 +167,17 @@ test('brand assets and public metadata identify Oslo Case as an unofficial demo'
   assert.match(launcher, /Hasło jest lokalnym blokiem dostępu do launchera/);
   assert.match(launcher, /wirtualne, zapisywane lokalnie i nie mają wartości pieniężnej/);
 });
+
+test('recommendations are optional and derived only from local case history', () => {
+  assert.match(source, /function recommendationSection\(\)/);
+  assert.match(source, /Sugestie są wyłączone w ustawieniach/);
+  assert.match(source, /najmniej otwierane skrzynki/);
+  assert.match(source, /LOKALNIE · DEMO/);
+  assert.match(source, /name="recommendations" type="checkbox"/);
+});
+
+test('local notices honor preferences and suppress rapid duplicates', () => {
+  assert.match(source, /notifyRewards===false/);
+  assert.match(source, /notifyEvents===false/);
+  assert.match(source, /now-new Date\(item\.createdAt\)\.getTime\(\)<60000/);
+});

@@ -36,4 +36,6 @@ Zasady logo i warianty znajdują się w [kolo_karty/BRAND.md](kolo_karty/BRAND.m
 
 ## Ograniczenia publicznego wydania
 
-Nie oznaczaj aplikacji jako gotowej do publicznego uruchomienia z kontami, rankingiem globalnym lub ekonomią współdzieloną. Przed takim wydaniem wymagane są przynajmniej backend kont i transakcji, polityka prywatności/regulamin zweryfikowane dla dystrybucji, backup i odtwarzanie, testy E2E/dostępności/wydajności oraz potwierdzone wdrożenia usług zewnętrznych. Aktualny audyt: [PART8-PRODUCTION-AUDIT.md](kolo_karty/PART8-PRODUCTION-AUDIT.md) i [PART9-LIVE-ECOSYSTEM-AUDIT.md](kolo_karty/PART9-LIVE-ECOSYSTEM-AUDIT.md).
+Nie oznaczaj aplikacji jako gotowej do publicznego uruchomienia z kontami, rankingiem globalnym lub ekonomią współdzieloną. Przed takim wydaniem wymagane są przynajmniej backend kont i transakcji, polityka prywatności/regulamin zweryfikowane dla dystrybucji, backup i odtwarzanie, testy E2E/dostępności/wydajności oraz potwierdzone wdrożenia usług zewnętrznych. Aktualne audyty: [PART8-PRODUCTION-AUDIT.md](kolo_karty/PART8-PRODUCTION-AUDIT.md), [PART9-LIVE-ECOSYSTEM-AUDIT.md](kolo_karty/PART9-LIVE-ECOSYSTEM-AUDIT.md) i [PART11-COMMUNITY-AUTOMATION-AUDIT.md](kolo_karty/PART11-COMMUNITY-AUTOMATION-AUDIT.md).
+
+Opcjonalne sugestie skrzynek i powiadomienia z `localStorage` korzystają tylko z historii jednego urządzenia. Nie są rankingiem ani społecznością online.
