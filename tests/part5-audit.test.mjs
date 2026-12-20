@@ -181,3 +181,19 @@ test('local notices honor preferences and suppress rapid duplicates', () => {
   assert.match(source, /notifyEvents===false/);
   assert.match(source, /now-new Date\(item\.createdAt\)\.getTime\(\)<60000/);
 });
+
+test('inventory analyzer is opt-in and uses only saved local inventory', () => {
+  assert.match(source, /id="analyzeInventory"/);
+  assert.match(source, /function inventoryAnalysisMarkup\(\)/);
+  assert.match(source, /const items=demo\.inventory/);
+  assert.match(source, /ANALIZA LOKALNA · DEMO/);
+  assert.match(source, /inventoryAnalysisMarkup\(\)/);
+});
+
+test('AI transparency states that no model or AI backend is configured', () => {
+  assert.match(source, /function renderAITransparency\(\)/);
+  assert.match(source, /AI NIEPODŁĄCZONE/);
+  assert.match(source, /Nie wysyła zapytań do modelu/);
+  assert.match(source, /data-view="ai"/);
+  assert.match(source, /case'ai':renderAITransparency\(\)/);
+});
