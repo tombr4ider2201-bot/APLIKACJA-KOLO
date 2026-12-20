@@ -105,8 +105,8 @@ test('case open is guarded and reveals the same item after reel completion', () 
 
 test('upgrade locks repeated clicks and determines demo outcome before animation delay', () => {
   assert.match(source, /if\(upgradeLock\|\|opening\)return/);
-  assert.match(source, /success=Math\.random\(\)\*100<chance,operationId=/);
-  assert.match(source, /},reduced\?150:2300\)/);
+  assert.match(source, /success=UPG\.roll\(chanceValue\),operationId=/);
+  assert.match(source, /},reduced\?380:3000\)/);
 });
 
 test('sound settings provide master and effect mute, defaulting to off', () => {
