@@ -1,0 +1,12 @@
+{
+  "name": "Oslo Case Demo",
+  "short_name": "Oslo Case",
+  "description": "Demonstracyjna platforma skrzynek CS2 Oslo Roleplay",
+  "lang": "pl",
+  "start_url": "./cs_case.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#10131b",
+  "icons": [{"src":"./app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
