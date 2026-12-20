@@ -7,3 +7,19 @@ workers_dev = true
 GITHUB_OWNER = "tombr4ider2201-bot"
 GITHUB_REPO = "APLIKACJA-KOLO"
 GITHUB_BRANCH = "main"
+
+# Cloudflare rate-limit bindings. Keep these namespace IDs unique in your account.
+[[ratelimits]]
+name = "CARD_READ_LIMITER"
+namespace_id = "5281901"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "CARD_WRITE_LIMITER"
+namespace_id = "5281902"
+simple = { limit = 8, period = 60 }
+
+[[ratelimits]]
+name = "CARD_DELETE_LIMITER"
+namespace_id = "5281903"
+simple = { limit = 5, period = 60 }

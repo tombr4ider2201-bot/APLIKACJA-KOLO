@@ -14,6 +14,9 @@ on:
       - "installer/**"
       - "update-version.json"
       - "launcher_app.cs"
+      - "github-worker.js"
+      - "wrangler.toml"
+      - "tests/**"
       - ".github/workflows/publish-updates.yml"
 
 permissions:
@@ -33,6 +36,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Sprawdź testy aplikacji i Workera
+        run: node --test tests/*.test.mjs
       - name: Nadaj numer wydania
         id: version
         shell: bash

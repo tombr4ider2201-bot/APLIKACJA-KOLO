@@ -1,6 +1,7 @@
 const API_VERSION = "2022-11-28";
 const MANIFEST_PATH = "kolo_karty/shared-cards.json";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_REQUEST_BYTES = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 8192;
 const MAX_SHARED_CARDS = 1000;
 
 function corsHeaders() {
@@ -14,8 +15,70 @@ function corsHeaders() {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders(), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    headers: {
+      ...corsHeaders(),
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    }
   });
+}
+async function readJsonLimited(request) {
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BYTES) {
+    const error = new Error("Żądanie przekracza dozwolony rozmiar.");
+    error.status = 413;
+    throw error;
+  }
+  if (!request.body) {
+    const error = new Error("Brak danych żądania.");
+    error.status = 400;
+    throw error;
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        const error = new Error("Obraz jest za duży (limit 2 MB).");
+        error.status = 413;
+        throw error;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch {
+    const error = new Error("Nieprawidłowe dane żądania.");
+    error.status = 400;
+    throw error;
+  }
+}
+async function enforceRateLimit(binding, request, bucket, limitLabel) {
+  if (!binding || typeof binding.limit !== "function") {
+    return json({ error: "Worker nie ma skonfigurowanego limitu bezpieczeństwa dla tej operacji." }, 503);
+  }
+  const ip = request.cf?.connectingIp || request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(ip)));
+  const key = bucket + ":" + [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  try {
+    const result = await binding.limit({ key });
+    return result?.success ? null : json({ error: "Za dużo żądań. Odczekaj chwilę i spróbuj ponownie." }, 429);
+  } catch {
+    return json({ error: "Nie udało się sprawdzić limitu bezpieczeństwa. Spróbuj ponownie za chwilę." }, 503);
+  }
 }
 function toBase64(bytes) {
   let binary = "";
@@ -104,10 +167,11 @@ function parseImage(dataUrl) {
 }
 async function handlePost(request, env) {
   if (!env.GITHUB_TOKEN) return json({ error: "Worker nie ma ustawionego sekretu GITHUB_TOKEN." }, 503);
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > MAX_IMAGE_BYTES * 1.5 + 4096) return json({ error: "Obraz jest za duży (limit 2 MB)." }, 413);
+  const limited = await enforceRateLimit(env.CARD_WRITE_LIMITER, request, "card-upload", "upload");
+  if (limited) return limited;
   let payload;
-  try { payload = await request.json(); } catch { return json({ error: "Nieprawidłowe dane żądania." }, 400); }
+  try { payload = await readJsonLimited(request); }
+  catch (error) { return json({ error: error.message || "Nieprawidłowe dane żądania." }, error.status || 400); }
   const name = String(payload?.name || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 80);
   const image = parseImage(payload?.image);
   if (!name || !image) return json({ error: "Podaj nazwę karty oraz obraz PNG, JPG lub WebP do 2 MB." }, 400);
@@ -141,6 +205,8 @@ async function handleDelete(request, env, id) {
   if (!String(env.ADMIN_DELETE_TOKEN || "").trim()) return json({ error: "Klucz ADMIN_DELETE_TOKEN nie jest skonfigurowany w Workerze." }, 503);
   if (!isAdminRequest(request, env)) return json({ error: "Nieprawidłowy klucz administratora. Uprawnienia konta Cloudflare nie są wymagane." }, 403);
   if (!env.GITHUB_TOKEN) return json({ error: "Worker nie ma ustawionego sekretu GITHUB_TOKEN." }, 503);
+  const limited = await enforceRateLimit(env.CARD_DELETE_LIMITER, request, "card-delete", "delete");
+  if (limited) return limited;
   if (!/^[a-f0-9]{32}$/i.test(id)) return json({ error: "Nieprawidłowy identyfikator karty." }, 400);
   try {
     const manifest = await readManifest(env);
@@ -177,6 +243,8 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
     const url = new URL(request.url);
     if (url.pathname === "/api/cards" && request.method === "GET") {
+      const limited = await enforceRateLimit(env.CARD_READ_LIMITER, request, "card-read", "read");
+      if (limited) return limited;
       try {
         const manifest = await readManifest(env);
         return json({ items: manifest.items });
