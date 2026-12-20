@@ -62,3 +62,27 @@ test('Permanent card deletion requires configured admin secret and rejects a wro
   assert.equal(denied.status, 403);
   assert.match((await denied.json()).error, /Nieprawidłowy klucz/);
 });
+import { readFileSync } from 'node:fs';
+const source = readFileSync(new URL('../kolo_karty/cs_case.html', import.meta.url), 'utf8');
+test('case reel presents a previously selected winner and honors reduced motion', () => {
+  assert.match(source, /sequence\[18\]=winner/);
+  assert.match(source, /cubic-bezier\(\.08,\.72,\.08,1\)/);
+  assert.match(source, /prefers-reduced-motion: reduce/);
+});
+
+test('case open is guarded and reveals the same item after reel completion', () => {
+  assert.match(source, /if\(opening\|\|upgradeLock\)return/);
+  assert.match(source, /renderReel\(item\)\.then\(\(\)=>/);
+});
+
+test('upgrade locks repeated clicks and determines demo outcome before animation delay', () => {
+  assert.match(source, /if\(upgradeLock\|\|opening\)return/);
+  assert.match(source, /success=Math\.random\(\)\*100<chance,operationId=/);
+  assert.match(source, /},reduced\?150:2300\)/);
+});
+
+test('sound settings provide master and effect mute, defaulting to off', () => {
+  assert.match(source, /sound:false,effects:true/);
+  assert.match(source, /name="effects"/);
+  assert.match(source, /if\(!demo\.settings\.sound\|\|demo\.settings\.effects===false\)return/);
+});
