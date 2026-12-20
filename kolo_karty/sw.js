@@ -1,4 +1,4 @@
-const CACHE='oslo-cs-shell-v4';
+const CACHE='oslo-cs-shell-v5';
 const SHELL=['./cs_case.html','./drop-system.js','./upgrade-system.js','./manifest.webmanifest','./app-icon.svg'];
 const STATIC=new Set(SHELL.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));

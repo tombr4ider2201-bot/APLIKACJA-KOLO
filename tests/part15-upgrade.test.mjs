@@ -41,3 +41,11 @@ test('upgrade page has source and target controls, wheel chance controls, preset
   assert.match(page, /Wynik demonstracyjny jest ustalany przed animacją/);
   assert.match(worker, /upgrade-system\.js/);
 });
+
+test('upgrade presents exact catalog skin artwork with comparison and honest missing-image fallback', () => {
+  const page = fs.readFileSync(path.join(root, 'kolo_karty/cs_case.html'), 'utf8');
+  for (const text of ['upgradeCompareInput', 'upgradeCompareTarget', 'upgrade-image-missing', 'image.loading=\'lazy\'', 'image.decoding=\'async\'']) assert.ok(page.includes(text), text);
+  assert.match(page, /weaponCatalog\?\.length\?weaponCatalog\.map/);
+  assert.match(page, /items\.map\(item=>\[\(item\.weapon\+'\|'\+item\.finish\)\.toLocaleLowerCase\('en'\),item\]\)/);
+  assert.match(page, /prefers-reduced-motion:reduce/);
+});
